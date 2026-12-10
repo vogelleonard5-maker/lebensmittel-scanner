@@ -1,5 +1,23 @@
 # Änderungen
 
+## v0.7.2 – 2026-12-10
+
+Gentechnik wird zuverlässiger erkannt.
+
+Commit: (folgt)
+
+- Ursache: Die Prüfung kannte nur „genetisch verändert“ und „gentechnisch verändert“. Von 15 Testsätzen mit echten Kennzeichnungen wurden vorher 13 falsch bewertet, jetzt alle richtig
+- Neue Schreibweisen: „genverändert“, „gen-verändert“, „genetisch modifiziert“, „gentechnisch-verändert“, „gen. verändert“, „genmanipuliert“, „GV-Soja“, „transgen“, Mehrzahl „GMOs“, Umlaute in zerlegter Form und weiche Trennstriche
+- Englisch: „genetically modified/engineered“, „genetic engineering“ („Partially produced with genetic engineering“), US-Hinweis „bioengineered“ (auch abgetippt als „bloengineered“), „GM soya“
+- Rund 20 weitere Sprachen, z. B. Französisch („Contient des OGM“), Italienisch, Spanisch, Niederländisch, Polnisch, Tschechisch, Russisch, Chinesisch, Japanisch und Koreanisch
+- Verneinung genauer: Zwischen „nicht“, „ohne“ usw. und dem Hinweis dürfen nur Füllwörter stehen. „Pflanzenöl (nicht hydriertes Sojaöl aus genetisch veränderten Sojabohnen)“ galt vorher als „ohne Gentechnik“, jetzt richtig als „Mit Gentechnik“. Neu erkannt: „Made without …“, „Gentechnisch veränderte Zutaten sind nicht enthalten“, „GVO: keine“, „sans OGM“, „senza OGM“, „bez GMO“, „Без ГМО“, „非转基因“, „遺伝子組換えでない“
+- Kennzeichen aus Open Food Facts wie „Contains GMOs“ werden sicher erkannt und in der Meldung genannt; Siegel-Kennzeichen wie „Non-GMO“ oder „GMO-free“ zählen nie als Gentechnik
+- Importe: Produkte mit Barcode aus den USA, Kanada, Mexiko, Argentinien, Paraguay, Uruguay, Japan oder Südkorea (oder Herstellungsort USA) mit Soja, Mais, Raps, Stärke, Glukose oder – bei USA und Kanada – Zucker zeigen jetzt „Unklar (Import)“ statt „Keine Gentechnik“. Dort steht Gentechnik oft nicht in der Zutatenliste; die App bittet, den deutschen Aufkleber zu prüfen
+- Englische Zutatenlisten: tierische Zutaten (milk, cheese, whey, eggs, beef …) und Risiko-Zutaten (starch, vegetable oil, cottonseed, rapeseed) werden erkannt; Kakaobutter, Erdnussbutter, Kokosmilch, „eggplant“ und Pfefferkörner lösen keinen Fehlalarm aus
+- Prüfprotokoll: neue Zeilen „Import aus …“ und „Zusatzstoffe, Aromen, Vitamine“ (können mit Hilfe gentechnisch veränderter Mikroorganismen hergestellt sein, ohne Kennzeichnungspflicht)
+- Filter „Unklar“ und Profil-Bilanz zählen Importe mit; Tipp im Profil bei Importprodukten
+- Tests: 87 neue Prüfungen der Erkennung und 25 im Bedienablauf mit nachgebildeten Open-Food-Facts-Daten (Reese’s mit „Contains GMOs“, französischer Text, US-Import, Filter, Profil); alle bisherigen Tests laufen weiter fehlerfrei
+
 ## v0.7.1 – 2026-12-10
 
 Rechtschreibung, richtige Produkte und bessere Fotos.

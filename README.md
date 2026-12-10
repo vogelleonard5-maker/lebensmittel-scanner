@@ -8,10 +8,11 @@ Live: https://vogelleonard5-maker.github.io/lebensmittel-scanner/
 
 ## Was die App zeigt
 
-- **Gentechnik-Status als Prüfstempel:** Mit Gentechnik, Ohne Gentechnik (Siegel „Ohne GenTechnik“ oder Bio), Keine Gentechnik (laut Packung), Unklar (tierische Zutaten ohne Siegel) oder Keine Daten.
+- **Gentechnik-Status als Prüfstempel:** Mit Gentechnik, Ohne Gentechnik (Siegel „Ohne GenTechnik“ oder Bio), Keine Gentechnik (laut Packung), Unklar (tierische Zutaten ohne Siegel oder Importe, etwa aus den USA, mit Soja, Mais, Raps oder Zucker) oder Keine Daten.
+- **Erkennung „gentechnisch verändert“:** viele Schreibweisen („genverändert“, „genetisch modifiziert“, „gen. verändert“, „GVO“), englisch („GMO“, „genetically engineered“, „bioengineered“) und rund 20 weitere Sprachen; Verneinungen wie „ohne“, „nicht aus“, „GVO-frei“ oder „Non-GMO“ werden erkannt, „nicht hydriertes Sojaöl aus genetisch veränderten …“ aber nicht als Verneinung missverstanden. Kennzeichen aus Open Food Facts (z. B. „Contains GMOs“) zählen mit.
 - **Abzeichen „Gentechnik?“ in jeder Liste:** große Antwort JA, NEIN oder UNKLAR und darunter der Grund, z. B. „mit Siegel“, „laut Packung“ oder „wegen Milch“.
 - **Meldung zum Wegtippen:** Bei Produkten mit Gentechnik erscheint zuerst eine rote Vollbild-Meldung. Erst nach „Verstanden“ öffnet sich das Produkt.
-- **Prüfprotokoll:** fünf Punkte (Zutatenliste, Kennzeichnung, Siegel, tierische Zutaten, Risiko-Pflanzen wie Soja, Mais, Raps, Zuckerrübe) und die Zutatenliste mit farbigen Markierungen.
+- **Prüfprotokoll:** Zutatenliste, Kennzeichnung, Siegel, Import, tierische Zutaten, Risiko-Pflanzen wie Soja, Mais, Raps, Zuckerrübe und Zusatzstoffe, die mit Hilfe gentechnisch veränderter Mikroorganismen hergestellt sein können; dazu die Zutatenliste mit farbigen Markierungen.
 - **Alternative** ohne Gentechnik aus derselben Kategorie.
 - **Ernährung:** Bewertung 0 bis 100, „Lieber weglassen“, wenn ein Produkt keinen nennenswerten Nutzen hat, Nährwerte, „Gut für“, Mengenempfehlung nach DGE und WHO.
 - **Herkunft:** Herkunftsland mit Quelle, Hersteller, Betriebscode, Produktfoto. Fotos: zuerst das neueste Frontfoto von Open Food Facts, dann weitere Frontfotos, das ausgewählte Foto und notfalls das erste hochgeladene Foto; erst wenn nichts lädt, ein gezeichnetes Bild. Eigenes Foto möglich.

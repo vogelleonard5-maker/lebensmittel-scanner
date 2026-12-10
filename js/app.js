@@ -86,45 +86,93 @@ function ring(s,cl){const c=2*Math.PI*42,col=BANDCOL[cl]||'var(--nodata)';
  return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Bewertung ${s??'keine'} von 100"><circle cx="50" cy="50" r="42" fill="none" style="stroke:var(--line)" stroke-width="11"/>${s!=null?`<circle cx="50" cy="50" r="42" fill="none" style="stroke:${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c*s/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="60" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="30" style="fill:currentColor">${s??'–'}</text></svg>`}
 
 // ---------- Gentechnik ----------
-const GM_RE=/gen(?:etisch|technisch)\s+ver(?:ä|ae)nder\w*|genetically\s+(?:modified|engineered)|\bGVO\b|\bGMO\b/gi;
-const RISK_RE=/[a-zäöüß-]*(?:soja|mais|raps|zuckerrüb|rübenzucker|baumwoll|canola|soy|maize|corn|lecithin|stärke|glukose|glucose|dextrose|traubenzucker|maltodextrin)[a-zäöüß-]*|pflanzen(?:öl|fett)[a-zäöüß]*|pflanzliche[nrs]?\s+(?:öle?|fette?)/gi;
-// Stärke, Glukose & Co. aus Weizen, Kartoffeln usw. gibt es nicht aus Gentechnik-Pflanzen
-const okRisk=w=>!/^(weizen|kartoffel|reis|tapioka|erbsen|dinkel|hafer|maniok|sonnenblumen|cornichon)/i.test(w);
-const ANI_RE=/[a-zäöüß-]*(?:milch|butter|sahne|rahm|käse|joghurt|quark|molke|fleisch|rind|schwein|geflügel|hähnchen|huhn|pute|speck|schinken|gelatine|eigelb|vollei|eiklar|hühnerei|eier|mozzarella|parmesan|emmentaler|gouda|schmand|kefir|wurst|salami)[a-zäöüß-]*|\bei\b/gi;
-const PLANT=/^(kakao|shea|erdnuss|nuss|mandel|kokos|hafer|soja|reis|cashew|erbsen|dinkel|zimt|pflanzen)/i;
-const isAnimal=w=>!PLANT.test(w)&&!/rinde|milchsäure|milchsaure/i.test(w);
+// Hinweise auf Gentechnik in vielen Schreibweisen und Sprachen (Importe, Texte aus Open Food Facts, Tippfehler beim Abschreiben)
+const GM_RE=new RegExp([
+ '\\bgen(?:etisch|technisch|techn?\\.|\\.)\\s*-?\\s*(?:ver(?:ä|ae|a)nder|modifi[zc]ier|manipulier)\\p{L}*', // genetisch/gentechnisch verändert, gen. verändert
+ '\\bgen-?(?:ver(?:ä|ae)nder|modifi[zc]ier|manipulier)\\p{L}*', // genverändert, genmanipuliert
+ '\\bgen-?(?:soja|mais|raps|zuckerrüben?)\\p{L}*','\\bgv-(?:soja|mais|raps|zuckerrüben?|pflanzen)\\p{L}*', // Genmais, GV-Soja
+ '\\bgentechnisch\\s+hergestellt\\p{L}*','\\bmit\\s+(?:hilfe\\s+(?:von|der)\\s+)?gentechnik\\b',
+ '\\btransg[eéê]n\\p{L}*', // transgen, transgénico, transgênico
+ '\\bgenetic(?:ally)?[\\s-]+(?:modified|engineered|engineering|altered)', // englisch
+ '\\bb[il1]o[\\s-]?engineered', // US-Hinweis „bioengineered“, auch abgetippt als „bloengineered“
+ '\\bG[MV]Os?\\b','\\bOGMs?\\b','\\bOMGs?\\b','\\bGGOs?\\b','ГМО(?!\\p{L})', // Abkürzungen
+ '\\bGM[\\s-]+(?:soy\\p{L}*|maize|corn|ingredients?|crops?|sugar[\\s-]?beets?|rapeseed|canola|cotton\\p{L}*)',
+ 'g[ée]n[ée]tiquement[\\s-]+modifi\\p{L}*', // französisch
+ 'gen[ée]ticamente[\\s-]+modific\\p{L}*','modificad[oa]s?[\\s-]+gen[ée]ticamente', // italienisch, spanisch, portugiesisch
+ 'genetisch[\\s-]+(?:gemodificeerd|gewijzigd)\\p{L}*', // niederländisch
+ 'genetycznie[\\s-]+z?modyfikowan\\p{L}*','geneticky[\\s-]+modifikovan\\p{L}*', // polnisch, tschechisch
+ 'genetski[\\s-]+modifi\\p{L}*','gensko[\\s-]+spremenjen\\p{L}*','modificat\\p{L}*[\\s-]+genetic\\p{L}*', // kroatisch, slowenisch, rumänisch
+ 'g[ée]nm[óo]dos[íi]tott\\p{L}*','genetikailag[\\s-]+m[óo]dos[íi]tott\\p{L}*', // ungarisch
+ 'genetiskt?[\\s-]+modifi\\p{L}*','genmodifi\\p{L}*','geneettisesti[\\s-]+muunn\\p{L}*','muuntogeeni\\p{L}*', // skandinavisch, finnisch
+ 'genetiği[\\s-]+değiştirilmiş\\p{L}*','γενετικά[\\s-]+τροποποιημέν\\p{L}*', // türkisch, griechisch
+ 'генети\\p{L}*[\\s-]+модиф\\p{L}*','генно[\\s-]*модиф\\p{L}*', // russisch, ukrainisch, bulgarisch
+ '转基因','基因改造','基改','遺伝子組み?換え?','유전자\\s*변형' // chinesisch, japanisch, koreanisch
+].join('|'),'giu');
+// Verneinung davor („ohne“, „nicht aus“, „non“, „sans“, „bez“ …) oder dahinter („-frei“, „GMO free“, „Organismen: keine“).
+// Zwischen Verneinung und Hinweis dürfen nur Füllwörter stehen, sonst gilt sie nicht („nicht hydriertes Sojaöl aus genetisch veränderten …“)
+const NEG_PRE=/(?:^|[^\p{L}\p{N}])(?:nicht|kein\p{L}*|ohne|frei\s+von|non|no|not|never|without|free\s+(?:from|of)|absence|assenza|ausencia|sans|pas|senza|priv[oaie]\s+di|sin|libre\s+de|sem|não|nao|bez|brez|zonder|vrij\s+van|uden|utan|uten|ilman|nem|neobsahuje|woln[aey]\s+od|fără|fara|не|без|χωρίς)(?:[\s'’]+(?:aus|von|mit|der|die|das|den|dem|des|zutaten|bestandteile|verwendung|einsatz|zusatz|hilfe|the|a|an|made|with|from|of|contain|contains|containing|derived|produced|ingredients?|use|using|any|enthält|enthalten|contient|contiene|contém|contem|sadrži|sadrzi|содержит|zawiera|tartalmaz|utilisation|uso|utilizzo|d|de|di|da|del|dei|delle|degli|du|l|el|la|van|uit|met|z|ze|od))*[\s'’-]*$/iu;
+const NEG_CJK=/(?:非|不含|无|無|비)\s*$/u;
+const NEG_POST=/^[\s'’-]*(?:frei|free|fri|vrij|libre|mentes|vapaa|でない|ではない|では無い|不使用)|^\s*(?:organismen|organisms|organismes|organismi|zutaten|ingredients|bestandteile)?\s*(?:[:–-]\s*(?:keine?|nein|none|no|non|nicht)(?!\p{L})|(?:sind|are|werden|were|is)?\s*(?:nicht|not|keine?|never)\s+(?:enthalten|verwendet|vorhanden|eingesetzt|contained|used|present|included|added))/iu;
+const RISK_RE=/(?:(?:potato|wheat|rice|tapioca|pea|cassava|maize|corn)\s+)?starch[a-z]*|(?:(?:sunflower|rapeseed|soy|soya|canola)\s+)?lecithins?|vegetable\s+(?:oils?|fats?|shortening)|cottonseed[a-z-]*|rapeseed[a-z-]*|sugar[\s-]?beets?|beet\s+sugar|[a-zäöüß-]*(?:soja|mais|raps|zuckerrüb|rübenzucker|baumwoll|canola|soy|maize|corn|lecithin|stärke|glukose|glucose|dextrose|traubenzucker|maltodextrin)[a-zäöüß-]*|pflanzen(?:öl|fett)[a-zäöüß]*|pflanzliche[nrs]?\s+(?:öle?|fette?)/gi;
+// Stärke, Glukose & Co. aus Weizen, Kartoffeln usw. gibt es nicht aus Gentechnik-Pflanzen; Pfefferkörner und Cornichons sind kein Mais
+const okRisk=w=>!/^(weizen|kartoffel|reis|tapioka|erbsen|dinkel|hafer|maniok|sonnenblumen|cornichon|potato|wheat|rice|tapioca|pea\s|cassava|oat|sunflower|pepper|pfeffer|acorn|corned|cornish|unicorn)/i.test(w);
+const ANI_RE=/(?:(?:cocoa|peanut|shea|nut|almond|cashew|coconut|oat|soy|soya|rice|apple|sunflower|hazelnut|pistachio|seed)\s+)?(?:butter|milk|cream(?!\s+of\s+tartar))[a-z]*|[a-zäöüß-]*(?:milch|butter|sahne|rahm|käse|joghurt|quark|molke|fleisch|rind|schwein|geflügel|hähnchen|huhn|pute|speck|schinken|gelatine|eigelb|vollei|eiklar|hühnerei|eier|mozzarella|parmesan|emmentaler|gouda|schmand|kefir|wurst|salami|cheese|cheddar|yog(?:h)?urt|whey|casein|beef|pork|chicken|bacon|lard|gelatin|eggs?)[a-zäöüß-]*|\bei\b/gi;
+const PLANT=/^(kakao|shea|erdnuss|nuss|mandel|kokos|hafer|soja|reis|cashew|erbsen|dinkel|zimt|pflanzen|cocoa|peanut|nut\s|almond|coconut|oat|soy|rice|apple|sunflower|hazelnut|pistachio|seed)/i;
+const isAnimal=w=>!PLANT.test(w)&&!/rinde|milchsäure|milchsaure|^creamy|^butternut|^eggplant|^veg|^collard/i.test(w);
 function gmHits(t){const out=[];GM_RE.lastIndex=0;let m;
- while((m=GM_RE.exec(t))){const a=m.index,b=a+m[0].length,pre=t.slice(Math.max(0,a-40),a).toLowerCase(),post=t.slice(b,b+8).toLowerCase();
-  if(/(^|[^a-zäöüß])(nicht|ohne|frei von|kein\w*|non|no|not)\b[^,.;()]{0,25}$/.test(pre)||/^\s*-?\s*(frei|free)/.test(post))continue;out.push([a,b])}
+ while((m=GM_RE.exec(t))){const a=m.index,b=a+m[0].length;let s=Math.max(0,a-40);while(s>0&&/\p{L}/u.test(t[s-1]))s--;
+  const pre=t.slice(s,a);if(NEG_PRE.test(pre)||NEG_CJK.test(pre)||NEG_POST.test(t.slice(b,b+40)))continue;out.push([a,b])}
  return out}
 function matches(re,t,f){const out=[];re.lastIndex=0;let m;while((m=re.exec(t))){if(!m[0]){re.lastIndex++;continue}if(!f||f(m[0]))out.push([m.index,m.index+m[0].length,m[0]])}return out}
-const RISKNAME=w=>{w=w.toLowerCase();return /soja|soy/.test(w)?'Soja':/mais|maize|corn/.test(w)?'Mais':/raps|canola/.test(w)?'Raps':/rüb/.test(w)?'Zuckerrübe':/baumwoll/.test(w)?'Baumwolle':/lecithin/.test(w)?'Lecithin (oft aus Soja)':/stärke/.test(w)?'Stärke (oft aus Mais)':/glu[ck]ose|dextrose|traubenzucker|maltodextrin/.test(w)?'Glukose (oft aus Mais)':/pflanz/.test(w)?'Pflanzenöl (oft Raps oder Soja)':w};
+const RISKNAME=w=>{w=w.toLowerCase();return /soja|soy/.test(w)?'Soja':/mais|maize|corn/.test(w)?'Mais':/raps|canola|rapeseed/.test(w)?'Raps':/rüb|beet/.test(w)?'Zuckerrübe':/baumwoll|cotton/.test(w)?'Baumwolle':/lecithin/.test(w)?'Lecithin (oft aus Soja)':/stärke|starch/.test(w)?'Stärke (oft aus Mais)':/glu[ck]ose|dextrose|traubenzucker|maltodextrin/.test(w)?'Glukose (oft aus Mais)':/pflanz|vegetable/.test(w)?'Pflanzenöl (oft Raps oder Soja)':w};
 function riskNames(t){const r=[...new Set(matches(RISK_RE,t,okRisk).map(m=>RISKNAME(m[2])))],has=x=>r.includes(x);
  return r.filter(x=>!(x.startsWith('Pflanzenöl')&&['Raps','Soja','Mais','Baumwolle'].some(has))&&!(x.startsWith('Lecithin')&&(has('Soja')||has('Raps'))))}
 function aniKind(ani,aqua){const a=ani.join(' ').toLowerCase();
- return /milch|butter|sahne|rahm|käse|joghurt|quark|molke|mozzarella|parmesan|emmentaler|gouda|schmand|kefir/.test(a)?'Milch':/eier|eigelb|vollei|eiklar|(^|[\s-])ei($|[\s-])/.test(a)?'Ei':/fleisch|rind|schwein|geflügel|hähnchen|huhn|pute|speck|schinken|gelatine|wurst|salami/.test(a)?'Fleisch':aqua?'Zuchtfisch':'Tier'}
+ return /milch|butter|sahne|rahm|käse|joghurt|quark|molke|mozzarella|parmesan|emmentaler|gouda|schmand|kefir|milk|cream|cheese|cheddar|yog|whey|casein/.test(a)?'Milch':/eier|eigelb|vollei|eiklar|(^|[\s-])ei($|[\s-])|egg/.test(a)?'Ei':/fleisch|rind|schwein|geflügel|hähnchen|huhn|pute|speck|schinken|gelatine|wurst|salami|beef|pork|chicken|bacon|lard|gelatin/.test(a)?'Fleisch':aqua?'Zuchtfisch':'Tier'}
 function phrase(t,[a,b]){let s=t.lastIndexOf(',',a),e=t.indexOf(',',b);const open=t.lastIndexOf('(',a);if(open>s){const close=t.indexOf(')',b);if(close>-1&&(e<0||close<e))e=t.indexOf(',',close)}
  let r=t.slice(s+1,e<0?undefined:e).trim().replace(/^[\s(]+/,'').replace(/[\s.]+$/,'');
  if((r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length)r=r.replace(/\)+$/,'');return r}
+// Kennzeichen aus Open Food Facts (z. B. en:contains-gmos), Siegel ohne Gentechnik und Bio
+const GM_TAG=/gmo|gvo|ogm|ggo|genetically|genetic-engineering|bio-?engineered|gentechn|genetisch|transgen/,NOGM_TAG=/(?:^|[:-])(?:no|non|not|without|free|ohne|sans|frei|kein|keine|nicht|sin|senza|sem|bez|zonder|libre|vrij|fri|uden|utan)(?:-|$)|(?:free|frei|fri|vrij|mentes|vapaa)$/;
+const FREE_TAG=/no-gmos?|non-gmo|gmo-free|ohne-gentechnik|gentechnikfrei|sans-ogm|senza-ogm|sin-ogm|bez-gmo/,BIO_TAG=/(^|:)(organic|eu-organic|bio|bio-siegel|demeter|bioland|naturland)(-|$)/;
+const tagName=x=>x.replace(/^[a-z]{2}:/,'').replace(/-/g,' ').replace(/\b(gmo|gvo|ogm)(s?)\b/g,(m,a,s)=>a.toUpperCase()+s);
+// Importe: Barcode (GS1-Präfix) oder Herstellungsort aus Ländern, in denen Mais, Soja, Raps und Zuckerrüben meist gentechnisch
+// verändert sind oder daraus verarbeitet werden und Gentechnik oft nicht in der Zutatenliste stehen muss
+const GS1=[[0,19,'us'],[30,39,'us'],[60,139,'us'],[450,459,'jp'],[490,499,'jp'],[750,750,'mx'],[754,755,'ca'],[773,773,'uy'],[778,779,'ar'],[784,784,'py'],[880,880,'kr']];
+const LAND={us:['den USA oder Kanada',1],ca:['Kanada',1],mx:['Mexiko'],ar:['Argentinien'],py:['Paraguay'],uy:['Uruguay'],jp:['Japan'],kr:['Südkorea']};
+const MADE=[[/\b(?:usa|u\.\s?s\.(?!\s?w)(?:\s?a\.?)?|united states|vereinigten? staaten|[ée]tats[\s-]unis)(?![a-z])/i,'us'],[/\b(?:kanada|canada)\b/i,'ca'],[/\bmexi[ck]o\b/i,'mx'],[/\bargentin/i,'ar']];
+function importFrom(p){const c=String(p.ean||'');let k='';
+ if(/^\d{12,14}$/.test(c)){const n=+(c.length===14?c.slice(1):c.padStart(13,'0')).slice(0,3),g=GS1.find(([a,b])=>n>=a&&n<=b);if(g)k=g[2]}
+ else if(/^[01]\d{7}$/.test(c))k='us'; // 8-stellige UPC-E-Codes aus Nordamerika
+ if(!k&&p.made){const m=MADE.find(([re])=>re.test(p.made));if(m)k=m[1]}
+ return k?{k,land:LAND[k][0],sugar:!!LAND[k][1]}:null}
+// In den USA und Kanada stammt Zucker oft aus gentechnisch veränderten Zuckerrüben (Rohrzucker nicht)
+const US_SUGAR=/(?:^|[^\p{L}])(?:sugars?|zucker|sucre|fru[ck]tose)(?!\p{L})/iu,CANE=/(?:cane|rohr|kokosblüten|coconut|palm|maple|ahorn)[\s-]*(?:sugars?|zucker)/giu;
+// Zutaten, die mit Hilfe gentechnisch veränderter Mikroorganismen hergestellt sein können (muss nicht gekennzeichnet werden)
+const GMM=[[/arom[ae]|flavou?r/i,'Aroma'],[/vitamin|riboflavin|cobalamin|\bE\s?101\b/i,'Vitamine'],[/enzym/i,'Enzyme'],[/glutamat|glutamate|\bE\s?62[1-5]\b/i,'Glutamat'],[/citronensäure|zitronensäure|citric acid|\bE\s?330\b/i,'Citronensäure'],[/xanthan|\bE\s?415\b/i,'Xanthan'],[/aspartam|\bE\s?951\b/i,'Aspartam'],[/\blab\b|labaustausch|chymosin|rennet/i,'Lab']];
 const GMC=new WeakMap();
-function gmoInfo(p){const t=[p.ing,p.ingAll].filter(Boolean).join(' , '),L=(p.labels||[]).map(x=>String(x).toLowerCase()),key=t+'|'+L.join(',');
+function gmoInfo(p){const t=[p.ing,p.ingAll].filter(Boolean).join(' , ').normalize('NFC').replace(/­/g,''),L=(p.labels||[]).map(x=>String(x).toLowerCase()),key=[t,L.join(','),p.ean||'',p.made||''].join('|');
  const c=GMC.get(p);if(c&&c.key===key)return c.v;
- const hits=gmHits(t),risk=riskNames(t),ani=[...new Set(matches(ANI_RE,t,isAnimal).map(m=>m[2]))],aqua=/aquakultur|aus zucht/i.test(t);
- const lab=L.some(l=>/(no-gmos|ohne-gentechnik|non-gmo|gmo-free)/.test(l))||/ohne\s+gen-?technik/i.test(t)?'Siegel „Ohne GenTechnik“':L.some(l=>/(^|:)(organic|eu-organic|bio|bio-siegel|demeter|bioland|naturland)(-|$)/.test(l))?'Bio-Siegel':'';
- const tagged=L.some(l=>/contains-gmo|genetically-modified/.test(l));
+ const hits=gmHits(t),ani=[...new Set(matches(ANI_RE,t,isAnimal).map(m=>m[2]))],aqua=/aquakultur|aus zucht/i.test(t);let risk=riskNames(t);
+ const gtag=L.find(l=>GM_TAG.test(l)&&!NOGM_TAG.test(l))||'';
+ const lab=L.some(l=>FREE_TAG.test(l))||/ohne\s+gen-?technik/i.test(t)?'Siegel „Ohne GenTechnik“':L.some(l=>BIO_TAG.test(l))?'Bio-Siegel':'';
+ const imp=t.trim()?importFrom(p):null;
+ if(imp&&imp.sugar&&US_SUGAR.test(t.replace(CANE,' ')))risk=['Zucker',...risk];
  const snips=[...new Set(hits.map(h=>phrase(t,h)))];
  let st,what;
- if(hits.length||tagged){st='gmo';what=snips.length?snips.join('; '):'laut Kennzeichnung auf der Packung'}
+ if(hits.length||gtag){st='gmo';what=snips.length?snips.join('; '):`Kennzeichnung „${tagName(gtag)}“ (laut Open Food Facts)`}
  else if(lab){st='free';const a=ani.length||aqua;what=lab==='Bio-Siegel'?`Bio-Siegel: Bei Bio ist Gentechnik verboten${a?', auch im Futter der Tiere':''}.`:`Siegel „Ohne GenTechnik“: kontrolliert ohne Gentechnik hergestellt${a?', auch beim Futter der Tiere':''}.`}
  else if(!t.trim()){st='nodata';what='Für dieses Produkt ist keine Zutatenliste erfasst. Schau auf die Packung.'}
+ else if(imp&&risk.length){st='imp';const n=[...new Set(risk.map(x=>x.replace(/\s*\(.*\)$/,'')))];what=`Import aus ${imp.land}: Dort ${n.length>1?'stammen':'stammt'} ${joinDE(n)} oft aus Gentechnik-Pflanzen, und das steht oft nicht in der Zutatenliste. Prüfe den deutschen Aufkleber auf „genetisch verändert“.`}
  else if(ani.length||aqua){st='feed';what=`Tierische Zutat (${aniKind(ani,aqua)}) ohne Siegel: Die Tiere können gentechnisch verändertes Futter bekommen haben. Das muss nicht auf der Packung stehen.`}
  else if(p.fv&&!risk.length){st='none';what='Von diesem Obst oder Gemüse gibt es in der EU keine zugelassenen Gentechnik-Sorten.'}
  else{st='none';what=risk.length?`Keine gentechnisch veränderten Zutaten angegeben. ${joinDE(risk)} ${risk.length>1?'stammen':'stammt'} deshalb nicht aus Gentechnik-Pflanzen (erlaubt sind nur zufällige Spuren bis 0,9 %).`:'Keine gentechnisch veränderten Zutaten angegeben. Wäre etwas aus Gentechnik-Pflanzen enthalten, müsste es ab 0,9 % auf der Packung stehen.'}
- const v={st,what,hits,snips,risk,ani,aqua,lab,t,fresh:st==='none'&&!!p.fv&&!risk.length};GMC.set(p,{key,v});return v}
+ const v={st,what,hits,snips,risk,ani,aqua,lab,t,imp,gtag,gmm:['none','imp','feed'].includes(st)?GMM.filter(([re])=>re.test(t)).map(([,n])=>n):[],fresh:st==='none'&&!!p.fv&&!risk.length};GMC.set(p,{key,v});return v}
 const GST={
  gmo:{c:'gmo',stamp:'Mit Gentechnik',sub:'laut Zutatenliste',big:'JA',small:'Gentechnik',name:'Mit Gentechnik'},
  free:{c:'free',stamp:'Ohne Gentechnik',sub:'mit Siegel',big:'NEIN',small:'mit Siegel',name:'Ohne Gentechnik (Siegel)'},
  none:{c:'none',stamp:'Keine Gentechnik',sub:'laut Zutatenliste',big:'NEIN',small:'laut Packung',name:'Keine Gentechnik (laut Packung)'},
+ imp:{c:'feed',stamp:'Unklar',sub:'Import, Aufkleber prüfen',big:'UNKLAR',small:'Import',name:'Unklar (Import)'},
  feed:{c:'feed',stamp:'Unklar',sub:'Futter der Tiere ungeprüft',big:'UNKLAR',small:'tierisch',name:'Unklar (Futter der Tiere)'},
  nodata:{c:'nodata',stamp:'Keine Daten',sub:'Zutaten fehlen',big:'?',small:'keine Daten',name:'Keine Daten'}};
 // Abzeichen „Gentechnik?“: große Antwort (JA / NEIN / UNKLAR) und darunter der Grund
@@ -132,12 +180,12 @@ function badge(st,p){const G=GST[st]||GST.nodata;let s=G.small;
  if(st==='none'&&p&&p.fv&&gmoInfo(p).fresh)s='keine GVO-Sorte';
  if(st==='feed'&&p&&(p.ing||p.ingAll)){const gm=gmoInfo(p),k=gm.st==='feed'?aniKind(gm.ani,gm.aqua):'Tier';if(k!=='Tier')s='wegen '+k}
  return `<span class="mini c-${G.c}" title="${esc(G.name)}"><b>${G.big}</b> <small>${esc(s)}</small></span>`}
-const ORD={gmo:0,feed:1,nodata:2,none:3,free:4};
+const ORD={gmo:0,imp:1,feed:1,nodata:2,none:3,free:4};
 function markIng(t){const R=[...gmHits(t).map(([a,b])=>[a,b,'mr']),...matches(RISK_RE,t,okRisk).map(([a,b])=>[a,b,'my']),...matches(ANI_RE,t,isAnimal).map(([a,b])=>[a,b,'ma'])];
  R.sort((x,y)=>x[0]-y[0]||(x[2]==='mr'?-1:y[2]==='mr'?1:0));let out='',i=0;
  for(const [a,b,c] of R){if(a<i)continue;out+=esc(t.slice(i,a))+`<mark class="${c}">${esc(t.slice(a,b))}</mark>`;i=b}
  return out+esc(t.slice(i))}
-function gmoAlt(p,gm){if(!['gmo','feed','nodata'].includes(gm.st))return null;const want=gm.st==='gmo'?['free','none']:['free'],ok=x=>!!x&&x.id!==p.id&&!x.fake&&want.includes(gmoInfo(x).st);
+function gmoAlt(p,gm){if(!['gmo','imp','feed','nodata'].includes(gm.st))return null;const want=gm.st==='gmo'||gm.st==='imp'?['free','none']:['free'],ok=x=>!!x&&x.id!==p.id&&!x.fake&&want.includes(gmoInfo(x).st);
  const c=DEMO.filter(x=>x.cat===p.cat&&ok(x)).sort((a,b)=>(!b.liq===!p.liq)-(!a.liq===!p.liq)||ORD[gmoInfo(b).st]-ORD[gmoInfo(a).st]||(score(b)??-1)-(score(a)??-1))[0];
  if(c&&(score(c)??0)>=40)return c;const a=ALT[p.cat],x=a&&cache.get(a[0]);return ok(x)?x:c||null}
 
@@ -241,7 +289,7 @@ async function refresh(remote){const tok=++rtok;
  $$('#gf .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===gfil)));
  $$('#chains .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===chain)));
  const q=$('#q').value.trim(),ql=q.toLowerCase();store('gfil',gfil);store('chain',chain);store('q',q);
- const gok=p=>{const s=gmoInfo(p).st;return !gfil||s===gfil||(gfil==='feed'&&s==='nodata')||(gfil==='ohne'&&(s==='free'||s==='none'))};
+ const gok=p=>{const s=gmoInfo(p).st;return !gfil||s===gfil||(gfil==='feed'&&(s==='nodata'||s==='imp'))||(gfil==='ohne'&&(s==='free'||s==='none'))};
  const sort=a=>a.sort((x,y)=>ORD[gmoInfo(x).st]-ORD[gmoInfo(y).st]||(score(y)??-1)-(score(x)??-1));
  const loc=sort(DEMO.filter(p=>gok(p)&&(!chain||(p.mk||[]).includes(chain))&&(!ql||(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(ql))));
  const show=a=>{$('#list').innerHTML=a.length?a.map(card).join(''):`<div class="empty">Nichts gefunden${gfil?' für diesen Filter':''}.</div>`;$('#cnt').textContent=`${q?'Treffer':'Produkte'}${chain?' bei '+chain:''} · ${a.length}`};
@@ -292,13 +340,15 @@ $('#photo').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 
 // ---------- Produktfenster ----------
-function paneGM(p,gm){const t=gm.t.trim(),ani=gm.ani.slice(0,4).join(', ')+(gm.aqua?(gm.ani.length?', ':'')+'Zuchtfisch':'');
+function paneGM(p,gm){const t=gm.t.trim(),ani=gm.ani.slice(0,4).join(', ')+(gm.aqua?(gm.ani.length?', ':'')+'Zuchtfisch':''),imp=gm.st==='imp',land=gm.imp?gm.imp.land:'';
  const rows=[
-  t?['ok','✓','Zutatenliste geprüft','Alle Zutaten wurden nach Gentechnik-Hinweisen durchsucht.']:['na','?','Zutatenliste fehlt','Bitte die Packung prüfen.'],
-  gm.hits.length?['bad','✕','Kennzeichnung „gentechnisch verändert“',`Gefunden: ${gm.snips.join('; ')}`]:['ok','✓','Kennzeichnung „gentechnisch verändert“',t?'Nicht gefunden.':'Nicht prüfbar.'],
+  t?['ok','✓','Zutatenliste geprüft','Alle Zutaten wurden nach Gentechnik-Hinweisen durchsucht, auch in anderen Sprachen.']:['na','?','Zutatenliste fehlt','Bitte die Packung prüfen.'],
+  gm.st==='gmo'?['bad','✕','Kennzeichnung „gentechnisch verändert“',`Gefunden: ${gm.what}`]:['ok','✓','Kennzeichnung „gentechnisch verändert“',t?'Nicht gefunden.':'Nicht prüfbar.'],
   gm.lab?['ok','✓','Siegel',gm.lab]:['info','i','Siegel „Ohne GenTechnik“ oder Bio','Keines gefunden.'],
+  ...(gm.imp&&!['gmo','free'].includes(gm.st)?[imp?['warn','!',`Import aus ${land}`,'Dort steht Gentechnik oft nicht in der Zutatenliste. In Deutschland gehört der Hinweis auf den deutschen Aufkleber, er fehlt bei Importen aber immer wieder.']:['info','i',`Import aus ${land}`,'Keine Zutaten aus Risiko-Pflanzen gefunden.']]:[]),
   gm.ani.length||gm.aqua?[gm.lab?'ok':'warn',gm.lab?'✓':'!','Tierische Zutaten',`${ani}. ${gm.lab?'Durch das Siegel ist auch das Futter ohne Gentechnik.':'Ob das Futter gentechnisch verändert war, muss nicht angegeben werden.'}`]:['ok','✓','Tierische Zutaten','Keine.'],
-  gm.risk.length?[gm.hits.length?'bad':gm.lab?'ok':'info',gm.hits.length?'✕':gm.lab?'✓':'i','Zutaten, die es weltweit oft aus Gentechnik-Pflanzen gibt',`${gm.risk.join(', ')}. ${gm.hits.length?'Hier als gentechnisch verändert gekennzeichnet.':gm.lab?'Durch das Siegel ausgeschlossen.':'Ohne Kennzeichnung stammen sie nicht aus gentechnisch veränderten Pflanzen (zufällige Spuren bis 0,9 % ausgenommen).'}`]:['ok','✓','Zutaten aus Risiko-Pflanzen (Soja, Mais, Raps, Zuckerrübe)','Keine.']];
+  gm.risk.length?[gm.st==='gmo'?'bad':gm.lab?'ok':imp?'warn':'info',gm.st==='gmo'?'✕':gm.lab?'✓':imp?'!':'i',imp?'Zutaten, die es dort oft aus Gentechnik-Pflanzen gibt':'Zutaten, die es weltweit oft aus Gentechnik-Pflanzen gibt',`${gm.risk.join(', ')}. ${gm.st==='gmo'?(gm.hits.length?'Hier als gentechnisch verändert gekennzeichnet.':'Das Produkt ist als gentechnisch verändert gekennzeichnet.'):gm.lab?'Durch das Siegel ausgeschlossen.':imp?'Ohne Hinweis auf dem deutschen Aufkleber lässt sich Gentechnik nicht ausschließen.':'Ohne Kennzeichnung stammen sie nicht aus gentechnisch veränderten Pflanzen (zufällige Spuren bis 0,9 % ausgenommen).'}`]:['ok','✓','Zutaten aus Risiko-Pflanzen (Soja, Mais, Raps, Zuckerrübe)','Keine.'],
+  ...(gm.gmm.length?[['info','i','Zusatzstoffe, Aromen, Vitamine',`${joinDE(gm.gmm)}: ${gm.gmm.length>1?'können':'kann'} mit Hilfe gentechnisch veränderter Mikroorganismen hergestellt sein. Das muss nicht gekennzeichnet werden.`]]:[])];
  const alt=gmoAlt(p,gm),present=[gm.hits.length&&'<span><mark class="mr">rot</mark> als gentechnisch verändert gekennzeichnet</span>',gm.risk.length&&'<span><mark class="my">gelb</mark> weltweit oft aus Gentechnik-Pflanzen</span>',gm.ani.length&&'<span><mark class="ma">unterstrichen</mark> tierisch</span>'].filter(Boolean);
  return `<div class="sec"><h3>Prüfprotokoll</h3><ul class="proto">${rows.map(([c,i,b,s])=>`<li><i class="pi-${c}" aria-hidden="true">${i}</i><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join('')}</ul></div>
  ${alt?`<div class="sec"><h3>${gmoInfo(alt).st==='free'?'Alternative mit Siegel':'Alternative ohne Gentechnik'}</h3><a class="altc" href="#p-${esc(alt.id)}">${thumb(alt)}<span><b>${esc(alt.name)}</b><small>${esc(alt.brand)}</small></span>${badge(gmoInfo(alt).st,alt)}</a></div>`:''}
@@ -434,7 +484,7 @@ function donut(parts,total){const R=46,C=2*Math.PI*R;let off=0;
  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="13"/>${segs}</svg>`}
 async function renderProfile(){let all=[],err='';try{all=await listEntries()}catch(e){err='<p class="note">Profil konnte nicht geladen werden. Prüfe die Verbindung.</p>'}
  const t0=today0(),from=dayAt(1-period),list=all.filter(e=>new Date(e.ts).getTime()>=from),gl=list.filter(e=>e.cat!=='Wasser'),name=dispName(),hasDemo=all.some(e=>e.demo);
- const cnt=k=>gl.filter(e=>(e.gm||'nodata')===k).length,parts=['gmo','feed','nodata','none','free'].map(k=>({k,v:cnt(k)})),g=cnt('gmo');
+ const cnt=k=>gl.filter(e=>(e.gm||'nodata')===k).length,parts=['gmo','imp','feed','nodata','none','free'].map(k=>({k,v:cnt(k)})).filter(x=>x.k!=='imp'||x.v),g=cnt('gmo');
  const lastG=all.filter(e=>e.gm==='gmo').map(e=>new Date(e.ts).getTime()).sort((a,b)=>b-a)[0],since=lastG!=null?Math.round((t0-day0(lastG))/DAY):null;
  const streak=lastG==null?`<div class="streak"><b>0</b><span>Produkte mit Gentechnik erfasst, seit du die App nutzt.</span></div>`:since===0?`<div class="streak bad"><b>Heute</b><span>hast du ein Produkt mit Gentechnik erfasst.</span></div>`:`<div class="streak"><b>${since} ${since===1?'Tag':'Tage'}</b><span>ohne Gentechnik in Folge</span></div>`;
  const cal=Array.from({length:14},(_,i)=>{const d=dayAt(i-13),es=all.filter(e=>day0(new Date(e.ts).getTime())===d),c=!es.length?'':es.some(e=>e.gm==='gmo')?'bad':'ok';const dt=new Date(d);return `<div class="${c}${d===t0?' now':''}" title="${dt.toLocaleDateString('de-DE')}: ${es.length} Einträge"><span>${WD[dt.getDay()]}</span><b>${dt.getDate()}</b><i></i></div>`}).join('');
@@ -446,6 +496,7 @@ async function renderProfile(){let all=[],err='';try{all=await listEntries()}cat
  const pc=k=>avg(k)/LIM.find(x=>x[0]===k)[2]*100,tips=[];
  if(list.length){if(g)tips.push(['',`${g} ${g===1?'Produkt':'Produkte'} mit Gentechnik. Achte auf das Siegel „Ohne GenTechnik“ oder Bio, besonders bei Snacks und Süßwaren aus dem Import.`]);
   if(cnt('feed')>gl.length/3)tips.push(['i','Viele tierische Produkte ohne Siegel. Bei Milch, Eiern und Fleisch mit „Ohne GenTechnik“ oder Bio ist auch das Futter ohne Gentechnik.']);
+  if(cnt('imp'))tips.push(['i',`${cnt('imp')} ${cnt('imp')===1?'Importprodukt':'Importprodukte'} mit unklarer Gentechnik. Prüfe dort den deutschen Aufkleber auf „genetisch verändert“.`]);
   if(pc('fsug')>100)tips.push(['i',`Zugesetzter Zucker liegt bei ${fmt(pc('fsug'),0)} % der WHO-Obergrenze von 50 g. Am meisten bringt es, Süßgetränke und Süßes zu reduzieren.`]);
   if(pc('salt')>100)tips.push(['i',`Salz liegt bei ${fmt(pc('salt'),0)} % der Tagesgrenze von 6 g. Wurst, Käse und Chips lieber seltener essen.`]);
   if(pc('fiber')<50)tips.push(['i',`Ballaststoffe erreichen nur ${fmt(pc('fiber'),0)} % von 30 g. Mehr Vollkorn, Hülsenfrüchte, Gemüse und Obst helfen.`]);

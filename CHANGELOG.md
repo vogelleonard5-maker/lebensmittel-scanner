@@ -4,7 +4,7 @@
 
 Neues Layout, Login fürs Handy und Beispielprofil. Alles einmal durchgeprüft.
 
-Commit: wird nachgetragen
+Commit: [07e97b0](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/07e97b06935aa4b08e6811a589c84c6c6a609b1b)
 
 - Neues Design „Prüfbericht“: Scanner als runde Linse mit DNA-Ring, Ergebnis als großer Prüfstempel auf der Statusfarbe
 - Prüfprotokoll mit fünf Punkten und farbig markierter Zutatenliste (rot = gentechnisch verändert, gelb = Risiko-Pflanze, unterstrichen = tierisch)

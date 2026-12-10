@@ -4,7 +4,7 @@
 
 Gentechnik wird zuverlässiger erkannt.
 
-Commit: (folgt)
+Commit: [f4ea6e1](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/f4ea6e198858d97a21731149a3ae04f50b37536d)
 
 - Ursache: Die Prüfung kannte nur „genetisch verändert“ und „gentechnisch verändert“. Von 15 Testsätzen mit echten Kennzeichnungen wurden vorher 13 falsch bewertet, jetzt alle richtig
 - Neue Schreibweisen: „genverändert“, „gen-verändert“, „genetisch modifiziert“, „gentechnisch-verändert“, „gen. verändert“, „genmanipuliert“, „GV-Soja“, „transgen“, Mehrzahl „GMOs“, Umlaute in zerlegter Form und weiche Trennstriche

@@ -4,6 +4,8 @@
 
 Gentechnik als Hauptfokus („Gentechnik-Check“).
 
+Commit: [8f14c45](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/8f14c45f8033f9df1ebb3491bd2b1837272f55b8)
+
 - Neuer Name und Startseite „Ist Gentechnik drin?“
 - Jedes Produkt zeigt groß zuerst den Gentechnik-Status: Mit Gentechnik / Ohne Gentechnik / Keine Gentechnik deklariert / Unklar (Tierfutter) / Keine Daten
 - Liste mit Gentechnik-Abzeichen statt Bewertung, Produkte mit Gentechnik stehen oben

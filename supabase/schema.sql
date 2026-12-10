@@ -11,6 +11,7 @@ create table if not exists public.entries (
   liquid boolean not null default false,
   grams numeric not null check (grams > 0 and grams <= 5000),
   score int check (score between 0 and 100),
+  gmo text,                     -- gmo | free | none | feed | nodata
   eaten_at timestamptz not null default now()
 );
 create index if not exists entries_user_time on public.entries (user_id, eaten_at desc);

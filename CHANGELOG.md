@@ -1,5 +1,16 @@
 # Änderungen
 
+## v0.6.0 – 2026-12-10
+
+Gentechnik als Hauptfokus („Gentechnik-Check“).
+
+- Neuer Name und Startseite „Ist Gentechnik drin?“
+- Jedes Produkt zeigt groß zuerst den Gentechnik-Status: Mit Gentechnik / Ohne Gentechnik / Keine Gentechnik deklariert / Unklar (Tierfutter) / Keine Daten
+- Liste mit Gentechnik-Abzeichen statt Bewertung, Produkte mit Gentechnik stehen oben
+- Filter nach Gentechnik-Status
+- Profil zeigt, wie viele gegessene Produkte Gentechnik enthielten
+- Datenbank-Schema: neue Spalte `gmo`
+
 ## v0.5.1 – 2026-12-10
 
 Gentechnik-Meldung kommt zuerst.

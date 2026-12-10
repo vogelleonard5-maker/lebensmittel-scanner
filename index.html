@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12573a">
-<title>Lebensmittel-Scanner Berlin</title>
-<meta name="claude:search" content="Eine fürs Handy optimierte Web-App: Barcode eines Lebensmittels scannen oder Produkt suchen, dann öffnet sich ein kompaktes Infofenster mit Bewertung, Nährwert-Ampeln, betroffenen Organen, empfohlener Menge, Warnhinweisen und Zutaten. Produktliste filterbar nach Supermärkten wie Edeka, Rewe, Aldi und Lidl. Grün-weißes Design mit gelben Etikett-Akzenten, ähnlich wie Yuka.">
+<title>Gentechnik-Check</title>
+<meta name="claude:search" content="Eine fürs Handy optimierte Web-App, die beim Einkaufen vor allem zeigt, ob ein Lebensmittel Gentechnik enthält: Barcode scannen oder suchen, dann erscheint groß Mit Gentechnik, Ohne Gentechnik, nicht deklariert oder unklar. Dazu Nährwerte, Bewertung, Herkunft, Profil mit Login und Filter nach Supermärkten wie Edeka, Rewe, Aldi und Lidl. Grün-weißes Design mit roten Warnmeldungen.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +144,16 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:600}
 .who{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-top:8px}
 .msg{font-size:13px;color:var(--mute);min-height:1em;margin:0}
 /* Gentechnik, Fotos */
+.hl{font:800 24px Archivo,sans-serif;color:#fff;margin:6px 2px 0}.sub{color:#cfe4d8;font-size:14px;margin:2px 2px 10px}
+.gb{min-width:44px;height:30px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font:800 12px Archivo,sans-serif;color:#fff}
+.it{grid-template-columns:40px minmax(0,1fr) auto}
+.g-r{background:#b3140c;color:#fff}.g-g{background:var(--ok);color:#fff}.g-n{background:light-dark(#dfeee5,#1e3328);color:var(--ink)}.g-y{background:var(--mid);color:#14201a}.g-x{background:var(--line);color:var(--ink)}
+.gcard{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 10px;padding:14px;border-radius:16px}
+.gcard svg{width:56px;height:56px}
+.gcard b{display:block;font:800 21px/1.1 Archivo,sans-serif;letter-spacing:.01em}
+.gcard p{margin:4px 0 0;font-size:14px;line-height:1.35}
+.rec{padding:8px 10px;margin-top:6px}.rec .ring{width:44px;height:44px}.rec{grid-template-columns:44px minmax(0,1fr)}.rec b{font-size:15px}.rec p{font-size:13px}
+
 .th svg.gen{width:100%;height:100%}
 .gmo{position:fixed;inset:0;z-index:50;background:rgba(70,4,2,.94);display:grid;place-items:center;padding:20px}
 .gmo[hidden]{display:none}
@@ -165,23 +175,25 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:600}
 </style>
 </head>
 <body>
-<header><span class="logo"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="4" fill="#ffd64a"/><path d="M7 9v10M10 9v10M12 9v10M15 9v10M19 9v10M21 9v10" stroke="#14201a" stroke-width="1.6"/></svg>Lebensmittel-Scanner</span><span class="badge" id="mode">Demo</span><a class="pbtn" href="#profil" aria-label="Mein Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><i id="pcount" hidden></i></a></header>
+<header><span class="logo"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#ffd64a"/><path d="M10 5c0 7 8 9 8 18M18 5c0 7-8 9-8 18M11 9h6M10 14h8M11 19h6" stroke="#14201a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Gentechnik-Check</span><span class="badge" id="mode">Demo</span><a class="pbtn" href="#profil" aria-label="Mein Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><i id="pcount" hidden></i></a></header>
 <main class="app">
  <section class="scan">
+  <h1 class="hl">Ist Gentechnik drin?</h1><p class="sub">Barcode scannen, und du siehst es sofort.</p>
   <div class="finder" id="finder">
    <video id="vid" playsinline muted></video>
    <svg class="bc" viewBox="0 0 100 60" aria-hidden="true"><g fill="#fff"><rect x="2" width="3" height="60"/><rect x="8" width="2" height="60"/><rect x="13" width="5" height="60"/><rect x="21" width="2" height="60"/><rect x="26" width="4" height="60"/><rect x="33" width="2" height="60"/><rect x="38" width="6" height="60"/><rect x="47" width="2" height="60"/><rect x="52" width="3" height="60"/><rect x="58" width="5" height="60"/><rect x="66" width="2" height="60"/><rect x="71" width="4" height="60"/><rect x="78" width="2" height="60"/><rect x="83" width="6" height="60"/><rect x="92" width="2" height="60"/><rect x="96" width="3" height="60"/></g></svg>
    <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><span class="ln"></span>
-   <div class="fmsg" id="fmsg">Barcode scannen oder Produkt suchen</div>
+   <div class="fmsg" id="fmsg">Barcode in den Rahmen halten</div>
   </div>
   <div class="acts">
    <button class="btn y" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scannen</span></button>
    <label class="btn w" for="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>Foto</label>
    <input type="file" id="photo" accept="image/*" capture="environment" hidden>
   </div>
-  <div class="try">Beispiele: <button data-id="3017620422003">Nutella</button><button data-id="5449000000996">Coca-Cola</button><button data-id="haferflocken">Haferflocken</button><button data-id="lachs">Lachs</button></div>
+  <div class="try">Beispiele: <button data-id="popcorn">Popcorn (mit Gentechnik)</button><button data-id="vollmilch">Milch</button><button data-id="salami">Salami</button><button data-id="haferflocken">Haferflocken</button></div>
  </section>
  <form class="search" id="sf" role="search"><input id="q" type="search" placeholder="Produkt oder Barcode-Nummer" aria-label="Produkt oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button aria-label="Suchen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form>
+ <div class="chips" id="gf" role="group" aria-label="Gentechnik-Filter"></div>
  <div class="chips" id="chains" role="group" aria-label="Supermarkt"></div>
  <div id="recent"></div>
  <h2 class="lh" id="cnt"></h2>
@@ -205,8 +217,8 @@ const DEMO=[
  {id:'5449000000996',ean:'5449000000996',name:'Coca-Cola',brand:'Coca-Cola',cat:'Süßgetränk',mk:ALL,por:330,liq:1,n:[42,0,0,10.6,10.6,0,0,0],nova:4,ns:'e',ing:'Wasser, Zucker, Kohlensäure, Farbstoff Zuckerkulör E150d, Säuerungsmittel Phosphorsäure, natürliche Aromen, Koffein',add:['E150d','E338'],all:[]},
  {id:'haferflocken',name:'Haferflocken kernig',brand:'Eigenmarke',cat:'Getreide',mk:ALL,por:40,n:[372,7,1.3,59,0.7,10,13.5,0.01],nova:1,mi:['mg','fe','b1'],ing:'Haferflocken (100 %)',add:[],all:['Hafer (Gluten)']},
  {id:'vollkornbrot',name:'Roggenvollkornbrot',brand:'Bäckerei / Eigenmarke',cat:'Getreide',mk:['Edeka','Rewe','Aldi','Lidl','Kaufland'],por:50,n:[210,1.5,0.3,37,3,8,6.5,1.1],nova:3,mi:['mg','b1'],ing:'Roggenvollkornschrot, Wasser, Sauerteig, Salz, Hefe',add:[],all:['Roggen (Gluten)']},
- {id:'vollmilch',name:'Frische Vollmilch 3,5 %',brand:'Eigenmarke',cat:'Milchprodukte',mk:ALL,por:200,liq:1,n:[64,3.5,2.3,4.8,4.8,0,3.3,0.13],nova:1,mi:['ca','b12'],ing:'Vollmilch, pasteurisiert',add:[],all:['Milch']},
- {id:'joghurt',name:'Naturjoghurt 3,5 %',brand:'Eigenmarke',cat:'Milchprodukte',mk:ALL,por:150,n:[66,3.5,2.3,4.5,4.5,0,4,0.13],nova:1,mi:['ca','b12'],ing:'Joghurt mild aus Vollmilch',add:[],all:['Milch']},
+ {id:'vollmilch',name:'Frische Vollmilch 3,5 %',brand:'Eigenmarke',cat:'Milchprodukte',mk:ALL,por:200,liq:1,n:[64,3.5,2.3,4.8,4.8,0,3.3,0.13],nova:1,mi:['ca','b12'],ing:'Vollmilch, pasteurisiert',labels:['de:ohne-gentechnik'],add:[],all:['Milch']},
+ {id:'joghurt',name:'Naturjoghurt 3,5 %',brand:'Eigenmarke',cat:'Milchprodukte',mk:ALL,por:150,n:[66,3.5,2.3,4.5,4.5,0,4,0.13],nova:1,mi:['ca','b12'],ing:'Joghurt mild aus Vollmilch',labels:['de:ohne-gentechnik'],add:[],all:['Milch']},
  {id:'fruchtjoghurt',name:'Fruchtjoghurt Erdbeere',brand:'Eigenmarke',cat:'Milchprodukte',mk:ALL,por:150,n:[97,2.8,1.8,14,13,0.3,3.4,0.12],nova:4,mi:['ca'],ing:'Joghurt, Zucker, Erdbeeren 8 %, Glukosesirup, Verdickungsmittel Pektin, Aroma, Farbstoff Rote-Bete-Saft',add:['E440'],all:['Milch']},
  {id:'gouda',name:'Gouda jung, Scheiben',brand:'Eigenmarke',cat:'Käse',mk:ALL,por:30,n:[356,27,18,0,0,0,24,1.8],nova:3,mi:['ca','b12'],ing:'Milch, Speisesalz, Säuerungskultur, Lab, Farbstoff Carotin',add:['E160a'],all:['Milch']},
  {id:'banane',name:'Bananen, lose',brand:'Obst',cat:'Obst & Gemüse',mk:ALL,por:120,fv:1,n:[93,0.2,0.1,20,17,2,1.2,0],nova:1,mi:['k','b6'],ing:'Banane',add:[],all:[]},
@@ -381,17 +393,20 @@ function srcs(p){const own=photos()[p.id];const l=(p.imgs&&p.imgs.length?p.imgs:
 function thumb(p,lg){const l=srcs(p);
  return `<span class="th${lg?' lg':''}">${gen(p)}${l.length?`<img src="${esc(l[0])}" data-alt="${esc(l.slice(1).join(' '))}" alt="" loading="lazy">`:''}</span>`}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.closest('.th'))return;const a=(t.dataset.alt||'').split(' ').filter(Boolean);if(a.length){t.dataset.alt=a.slice(1).join(' ');t.src=a[0]}else t.remove()},true);
+const DNA='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M20 6c0 14 24 18 24 32S20 44 20 58M44 6c0 14-24 18-24 32s24 6 24 20"/><path d="M24 14h16M22 24h20M22 40h20M24 50h16" stroke-width="3.5"/></svg>';
 function gmoInfo(p){const t=(p.ing||'')+(p.ingAll?' , '+p.ingAll:''),L=p.labels||[];
  const re=/gen(etisch|technisch)\s+ver(ä|ae)ndert\S*|genetically\s+modified|\bGVO\b|\bGMO\b/gi;let m,hit=null;
  while((m=re.exec(t))){const pre=t.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(!/(nicht|ohne|frei|kein)\W*$/.test(pre)&&!/-frei/i.test(t.slice(m.index,m.index+m[0].length+6))){hit=m;break}}
  if(hit||L.some(l=>/contains-gmo|genetically-modified/.test(l))){const a=hit?t.lastIndexOf(',',hit.index)+1:0,b=hit?t.indexOf(',',hit.index):-1;return {st:'gmo',what:hit?t.slice(a,b<0?undefined:b).trim().replace(/^[\s(]+/,''):'laut Kennzeichnung'}}
- if(L.some(l=>/no-gmos|ohne-gentechnik|non-gmo/.test(l)))return {st:'free',what:'Siegel „Ohne Gentechnik“'};
+ if(L.some(l=>/no-gmos|ohne-gentechnik|non-gmo/.test(l))||/ohne gentechnik/i.test(t))return {st:'free',what:'Siegel „Ohne Gentechnik“'};
  if(L.some(l=>/organic|bio/.test(l)))return {st:'free',what:'Bio: Gentechnik ist verboten'};
  if(['Milchprodukte','Käse','Wurst'].includes(p.cat)||/milch|fleisch|\bei(er)?\b/i.test(t))return {st:'feed',what:'Keine Angabe. Tiere können gentechnisch verändertes Futter bekommen haben; das muss nicht gekennzeichnet werden.'};
- return {st:'none',what:'Keine gentechnisch veränderten Zutaten deklariert (in der EU kennzeichnungspflichtig ab 0,9 %).'}}
-const DNA='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M20 6c0 14 24 18 24 32S20 44 20 58M44 6c0 14-24 18-24 32s24 6 24 20"/><path d="M24 14h16M22 24h20M22 40h20M24 50h16" stroke-width="3.5"/></svg>';
-function item(p){const s=score(p),[cl]=band(s);
- return `<a class="it" href="#p-${esc(p.id)}">${thumb(p)}<span><b>${esc(p.name)}${gmoInfo(p).st==='gmo'?'<em class="gp">GVO</em>':''}</b><small>${esc(p.brand)} · ${esc(p.cat)}</small></span><span class="sc ${cl}" aria-label="Bewertung ${s}">${s}</span></a>`}
+ if(!t.trim())return {st:'nodata',what:'Für dieses Produkt ist keine Zutatenliste erfasst. Schau auf die Packung.'};
+ return {st:'none',what:'Keine gentechnisch veränderten Zutaten deklariert. In der EU muss Gentechnik ab 0,9 % auf der Packung stehen.'}}
+const GST={gmo:['g-r','MIT GENTECHNIK','GVO','Mit Gentechnik'],free:['g-g','OHNE GENTECHNIK','OHNE','Ohne Gentechnik'],none:['g-n','KEINE GENTECHNIK DEKLARIERT','—','Nicht deklariert'],feed:['g-y','UNKLAR: TIERFUTTER','?','Unklar'],nodata:['g-x','KEINE DATEN','?','Keine Daten']};
+const GICON={gmo:DNA,free:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-18"/></svg>',none:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><path d="M22 32h20"/></svg>',feed:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M32 6 60 56H4z" stroke-linejoin="round"/><path d="M32 26v14M32 48v1"/></svg>',nodata:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><path d="M25 25a7 7 0 1 1 9 7c-2 1-2 3-2 5M32 46v1"/></svg>'};
+function item(p){const s=score(p),g=gmoInfo(p),G=GST[g.st];
+ return `<a class="it" href="#p-${esc(p.id)}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${G[3]} · Bewertung ${s}</small></span><span class="gb ${G[0]}" aria-label="${G[3]}">${G[2]}</span></a>`}
 async function enrichDemo(){for(const p of DEMO){if(!p.ean||p.img)continue;try{const j=await getJSON(`${OFF}/api/v2/product/${p.ean}.json?fields=code,images,image_front_small_url,image_front_url`);if(j.product)Object.assign(p,offImg(j.product))}catch(e){}}refresh()}
 function ring(s,dark){const c=2*Math.PI*42,fg=dark?'#14201a':'#fff';
  return `<svg class="ring" viewBox="0 0 100 100" aria-label="Bewertung ${s} von 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${dark?'rgba(0,0,0,.15)':'rgba(255,255,255,.3)'}" stroke-width="11"/><circle cx="50" cy="50" r="42" fill="none" stroke="${fg}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*s/100} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="60" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="30" fill="${fg}">${s}</text></svg>`}
@@ -404,9 +419,9 @@ function renderProduct(p){
  const rows=NK.filter(k=>n[k]!=null).map(k=>{const pv=n[k]*por/100,e=k==='kcal'?'':' g',d=k==='kcal'?0:1;return `<tr><td><i class="${light(k,n[k],p)}"></i>${NL[k]}</td><td>${fmt(n[k],d)}${e}</td><td>${fmt(pv,d)}${e}</td><td>${RI[k]?fmt(pv/RI[k]*100,0)+' %':''}</td></tr>`}).join('');
  const bads=w.filter(x=>x[0]!=='g'),oks=w.filter(x=>x[0]==='g');
  $('#win').innerHTML=`<div class="top"><div class="grip"></div>
-${gm.st==='gmo'?`<div class="gban">${DNA}<span>MIT GENTECHNIK<br><small style="font-weight:600">${esc(gm.what)}</small></span></div>`:''}
+<div class="gcard ${GST[gm.st][0]}">${GICON[gm.st]}<div><b>${GST[gm.st][1]}</b><p>${esc(gm.what)}</p></div></div>
 
- <div class="hd">${thumb(p,1)}<div><h2 id="pname">${esc(p.name)}</h2><small>${esc(p.brand)} · ${esc(p.cat)}${p.ns?` · Nutri-Score ${esc(String(p.ns).toUpperCase())}`:''}</small>${gm.st==='free'?`<span class="gok">Ohne Gentechnik</span>`:''}</div><button class="x" id="close" aria-label="Schließen">×</button></div>
+ <div class="hd">${thumb(p,1)}<div><h2 id="pname">${esc(p.name)}</h2><small>${esc(p.brand)} · ${esc(p.cat)}${p.ns?` · Nutri-Score ${esc(String(p.ns).toUpperCase())}`:''}</small></div><button class="x" id="close" aria-label="Schließen">×</button></div>
  <div class="rec ${cl}">${ring(s,cl==='s-m')}<div><b>${lab}</b><p>${esc(why)}</p></div></div>
  ${alt?`<a class="alt" href="#p-${esc(alt[0].id)}"><span>Besser: <b>${esc(alt[0].name)}</b> (${score(alt[0])}) · ${esc(alt[1])}</span></a>`:''}
  <div class="tabs" role="tablist"><button role="tab" data-t="ov">Überblick</button><button role="tab" data-t="nv">Nährwerte</button><button role="tab" data-t="hk">Herkunft</button></div></div>
@@ -465,18 +480,21 @@ async function route(){const h=location.hash.slice(1);
 addEventListener('hashchange',route);
 
 // Liste: Zuletzt gescannt, Suche, Markt
-let chain=store('chain')||'',qt;
+let chain=store('chain')||'',gfil=store('gfil')||'',qt;
+$('#gf').innerHTML=[['','Alle'],['gmo','Mit Gentechnik'],['free','Ohne Gentechnik'],['none','Nicht deklariert'],['feed','Unklar']].map(([k,l])=>`<button class="chip" data-g="${k}">${l}</button>`).join('');
+$('#gf').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gfil=b.dataset.g;refresh()}});
 $('#chains').innerHTML=['',...CHAINS].map(c=>`<button class="chip" data-c="${c}">${c||'Alle Märkte'}</button>`).join('');
 $('#q').value=store('q')||'';
 async function refresh(){
- document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===chain));
+ document.querySelectorAll('#chains .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===chain));document.querySelectorAll('#gf .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gfil));store('gfil',gfil);
  const q=$('#q').value.trim().toLowerCase();store('q',q);store('chain',chain);
  const rec=(store('recentP')||[]).slice(0,4);rec.forEach(p=>{if(!cache.has(p.id))cache.set(p.id,p)});
  $('#recent').innerHTML=rec.length&&!q?`<h2 class="lh">Zuletzt angesehen</h2><div class="list">${rec.map(item).join('')}</div>`:'';
- const loc=DEMO.filter(p=>(!chain||p.mk.includes(chain))&&(!q||(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>score(b)-score(a));
+ const gok=p=>!gfil||gmoInfo(p).st===gfil||(gfil==='feed'&&gmoInfo(p).st==='nodata');
+ const loc=DEMO.filter(p=>gok(p)&&(!chain||p.mk.includes(chain))&&(!q||(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>(gmoInfo(b).st==='gmo')-(gmoInfo(a).st==='gmo')||score(b)-score(a));
  const show=a=>{$('#list').innerHTML=a.length?a.map(item).join(''):'<div class="empty">Nichts gefunden.</div>';$('#cnt').textContent=`${q?'Treffer':'Produkte'}${chain?' bei '+chain:''} (${a.length})`};
  show(loc);$('#note').textContent=live?'':'Vorschau mit Beispielprodukten. Online werden alle Produkte aus Open Food Facts geladen.';
- if(live&&(q||chain)){$('#note').textContent='Suche in Open Food Facts …';try{const r=await offSearch(q,chain);const ids=new Set(loc.map(p=>p.id));show([...loc,...r.filter(p=>!ids.has(p.id))]);$('#note').textContent=''}catch(e){$('#note').textContent='Open Food Facts gerade nicht erreichbar.'}}}
+ if(live&&(q||chain)){$('#note').textContent='Suche in Open Food Facts …';try{const r=await offSearch(q,chain);const ids=new Set(loc.map(p=>p.id));show([...loc,...r.filter(p=>!ids.has(p.id)&&gok(p))]);$('#note').textContent=''}catch(e){$('#note').textContent='Open Food Facts gerade nicht erreichbar.'}}}
 $('#chains').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){chain=b.dataset.c;refresh()}});
 $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(refresh,live?450:60)});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.replace(/\s/g,'');if(/^\d{8,14}$/.test(v))found(v);else{$('#q').blur();refresh()}});
@@ -521,11 +539,11 @@ async function initAuth(){const c=window.APP_CONFIG;if(!c||!c.supabaseUrl||!c.su
   sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?.user||null;if(user&&!was)syncUp();updCount();if(location.hash==='#profil')renderProfile()})}
  catch(e){sb=null}}
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2);
-const toRow=e=>({id:e.id,product_id:e.pid,name:e.name,brand:e.brand,cat:e.cat,image:e.img||null,nutr:e.n,liquid:!!e.liq,grams:e.g,score:e.s,eaten_at:e.ts});
-const fromRow=r=>({id:r.id,pid:r.product_id,name:r.name,brand:r.brand,cat:r.cat,img:r.image,n:r.nutr,liq:r.liquid,g:Number(r.grams),s:r.score,ts:r.eaten_at});
+const toRow=e=>({id:e.id,product_id:e.pid,name:e.name,brand:e.brand,cat:e.cat,image:e.img||null,nutr:e.n,liquid:!!e.liq,grams:e.g,score:e.s,gmo:e.gm||null,eaten_at:e.ts});
+const fromRow=r=>({id:r.id,pid:r.product_id,name:r.name,brand:r.brand,cat:r.cat,img:r.image,n:r.nutr,liq:r.liquid,g:Number(r.grams),s:r.score,gm:r.gmo,ts:r.eaten_at});
 const localE={get:()=>{const a=store('entries');return Array.isArray(a)?a:[]},set:a=>store('entries',a)};
 async function listEntries(){if(sb&&user){const {data,error}=await sb.from('entries').select('*').order('eaten_at',{ascending:false}).limit(1000);if(error)throw error;return data.map(fromRow)}return localE.get()}
-async function addEntry(p,g){const e={id:uid(),pid:p.id,name:p.name,brand:p.brand,cat:p.cat,img:okImg(p.img)?p.img:'',n:p.n,liq:p.liq?1:0,g:Math.round(g),s:score(p),ts:new Date().toISOString()};
+async function addEntry(p,g){const e={id:uid(),pid:p.id,name:p.name,brand:p.brand,cat:p.cat,img:okImg(p.img)?p.img:'',n:p.n,liq:p.liq?1:0,g:Math.round(g),s:score(p),gm:gmoInfo(p).st,ts:new Date().toISOString()};
  if(sb&&user){const {error}=await sb.from('entries').insert(toRow(e));if(error)throw error}else{const a=localE.get();a.unshift(e);localE.set(a)}updCount()}
 async function delEntry(id){if(sb&&user){const {error}=await sb.from('entries').delete().eq('id',id);if(error)throw error}else localE.set(localE.get().filter(x=>x.id!==id));updCount()}
 async function syncUp(){const a=localE.get();if(!sb||!user||!a.length)return;const {error}=await sb.from('entries').insert(a.map(toRow));if(!error){localE.set([]);toast(`${a.length} lokale Einträge ins Konto übernommen`)}}
@@ -561,6 +579,7 @@ async function renderProfile(){
  $('#pwin').innerHTML=`<div class="top"><div class="grip"></div><div class="hd" style="grid-template-columns:minmax(0,1fr) 36px"><div><h2 id="ptitle">Mein Profil</h2><small>Was du gegessen hast und wie ausgewogen es ist</small></div><button class="x" aria-label="Schließen">×</button></div>
  ${acct}<div class="seg" role="group" aria-label="Zeitraum">${[[1,'Heute'],[7,'7 Tage'],[30,'30 Tage']].map(([d,l])=>`<button data-d="${d}" aria-pressed="${d===period}">${l}</button>`).join('')}</div></div>
  <div class="body">${err?`<p class="note">${err}</p>`:''}
+ ${list.length?(()=>{const c=k=>list.filter(e=>e.gm===k).length,g=c('gmo'),f=c('free');return `<div class="gcard ${g?'g-r':'g-g'}" style="margin-top:12px">${g?GICON.gmo:GICON.free}<div><b>${g?`${g} × MIT GENTECHNIK`:'KEINE GENTECHNIK'}</b><p>${g?`${g} von ${list.length} Einträgen enthalten gentechnisch veränderte Zutaten`:`In ${list.length} Einträgen nichts deklariert`}${f?`, ${f} davon mit Siegel „Ohne Gentechnik“`:''}.</p></div></div>`})():''}
  ${list.length?`<div class="avg">${ring(sc,false).replace(/#fff/g,'currentColor').replace('rgba(255,255,255,.3)','var(--line)')}<div><b>Ø Bewertung: ${lab}</b><p>${list.length} Einträge an ${days} ${days===1?'Tag':'Tagen'}. Durchschnitt pro Tag:</p></div></div>
   <div class="sec">${bars}<p class="note">Strich = Referenzwert. Bei Ballaststoffen und Eiweiß ist mehr besser.</p></div>
   <div class="sec"><h3>Tipps</h3><ul class="wl">${tips.map(t=>`<li class="${/Weiter so/.test(t)?'g':'i'}">${esc(t)}</li>`).join('')}</ul></div>`

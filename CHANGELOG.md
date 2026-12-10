@@ -1,5 +1,16 @@
 # Änderungen
 
+## v0.2.0 – 2026-12-10
+
+Kompakte Handy-Oberfläche mit einer einzigen Ansicht.
+
+- Alles auf einer Seite: Scanner oben, darunter Suche, Markt-Filter und Produktliste
+- Produktinfos öffnen sich als kompaktes Infofenster (von unten, am Desktop zentriert)
+- Nährwerte als Ampel-Kacheln (4 × 2), „Gut für“ als kleine Chips, Warnhinweise als Punktliste
+- Portion, Tagesbedarf und Zutaten aufklappbar, damit das Fenster kurz bleibt
+- Barcode-Nummer direkt ins Suchfeld eintippbar
+- Kleinere Schriften und Abstände, Breite auf 520 px begrenzt
+
 ## v0.1.0 – 2026-12-10
 
 Commit: [33e9e05](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/33e9e05ae864034f24df955a7e17b9904218bdd3)

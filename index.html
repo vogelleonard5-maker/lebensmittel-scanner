@@ -3,148 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12573a">
 <title>Lebensmittel-Scanner Berlin</title>
-<meta name="claude:search" content="Eine mobile Web-App, mit der man im Supermarkt den Barcode eines Lebensmittels scannt oder ein Produkt sucht und dann Nährwerte, eine Gesundheitsbewertung, betroffene Organe, empfohlene Mengen und Warnhinweise sieht. Ein Katalog lässt sich nach Supermarktketten wie Edeka, Rewe, Aldi und Lidl filtern. Grün-weißes Design mit Regaletikett-Optik, ähnlich wie Yuka oder Open Food Facts.">
+<meta name="claude:search" content="Eine fürs Handy optimierte Web-App: Barcode eines Lebensmittels scannen oder Produkt suchen, dann öffnet sich ein kompaktes Infofenster mit Bewertung, Nährwert-Ampeln, betroffenen Organen, empfohlener Menge, Warnhinweisen und Zutaten. Produktliste filterbar nach Supermärkten wie Edeka, Rewe, Aldi und Lidl. Grün-weißes Design mit gelben Etikett-Akzenten, ähnlich wie Yuka.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: freundlich, sachlich, wie ein guter Marktbegleiter – kurze Sätze, klare Ampeln.
-   IDEA: das Regaletikett im Supermarkt – gelbes Schild, große Zahl, das Wichtigste auf einen Blick.
-   PICTURE: der Scanner-Sucher selbst, groß oben, mit Eckwinkeln und laufender Scanlinie.
-   COLOUR and TYPE: Marktgrün dominant, weiß als Grund, Etikett-Gelb als Stütze, Tomatenrot als Warnakzent; Archivo 800 + Source Sans 3.
-   LAYOUT: mobil zuerst, eine Spalte, Tab-Leiste unten; ab 900px Navigation oben, Produktseite zweispaltig. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14201a,#e9f1ec);--mute:light-dark(#52625a,#9fb2a8);--line:light-dark(#dfe7e2,#25332c);--card:light-dark(#f4f8f5,#16201b);--green:light-dark(#12573a,#1d7a52);--green-ink:#fff;--yel:#ffd64a;--red:light-dark(#d23b22,#ff6a4d);--ok:light-dark(#1b8a4f,#45c07f);--mid:light-dark(#b8860b,#f0c040)}
+/* VOICE: freundlich und knapp, wie ein Blick aufs Regaletikett.
+   IDEA: ein einziges Infofenster pro Produkt, das alles auf eine Handy-Bildschirmseite bringt.
+   PICTURE: der Scanner-Sucher oben, darunter die Liste; das Produkt öffnet sich als Fenster von unten.
+   COLOUR and TYPE: Marktgrün, Weiß, Etikett-Gelb, Ampelfarben; Archivo + Source Sans 3, kleine dichte Größen.
+   LAYOUT: eine Spalte, max. 520px; Produktfenster als Bottom-Sheet, am Desktop als zentrierte Karte. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0d1310);--sf:light-dark(#fff,#161f1a);--ink:light-dark(#14201a,#e9f1ec);--mute:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#e3eae6,#26342d);--green:light-dark(#12573a,#1f7d54);--yel:#ffd64a;--ok:light-dark(#1b8a4f,#3fbf7a);--mid:light-dark(#c98a00,#f0c040);--red:light-dark(#d23b22,#ff6a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,6vw,46px);font-weight:800}h2{font-size:22px;font-weight:800;margin-bottom:12px}h3{font-size:17px;font-weight:600}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-header.top{background:var(--green);color:var(--green-ink);padding:14px max(5vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font:800 20px Archivo,sans-serif;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
-.badge{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--yel);color:#14201a;font-weight:700;margin-inline-start:auto}
-nav.tabs{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);z-index:9}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 12px;color:var(--mute);text-decoration:none;font-weight:600;font-size:13px;min-height:56px}
-nav.tabs a[aria-current]{color:var(--green)}nav.tabs svg{width:24px;height:24px}
-@media(min-width:900px){body{padding-bottom:0}nav.tabs{position:static;display:flex;border:0;background:none;gap:4px}nav.tabs a{flex-direction:row;color:#d6eadf;font-size:16px;padding:8px 14px;border-radius:99px;min-height:44px}nav.tabs a[aria-current]{background:rgba(255,255,255,.16);color:#fff}header.top{flex-wrap:nowrap}.badge{margin-inline-start:0}}
-.view{display:none}.view.on{display:block}
-.hero{background:var(--green);color:#fff}
-.hero p{color:#d6eadf;max-width:60ch}
-.scan{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:18px}
-@media(min-width:900px){.scan{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
-.finder{position:relative;aspect-ratio:4/3;border-radius:22px;background:radial-gradient(120% 90% at 50% 30%,#1f6e4b,#0a3322);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;padding:0 12px 24px}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{font:800 17px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.badge{margin-inline-start:auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--yel);color:#14201a}
+.scan{background:var(--green);margin:0 -12px;padding:4px 12px 14px;border-radius:0 0 22px 22px}
+.finder{position:relative;height:min(34vh,210px);border-radius:16px;background:radial-gradient(120% 100% at 50% 20%,#21744f,#0a3322);overflow:hidden}
 .finder video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.finder.live video{display:block}
-.finder .c{position:absolute;width:44px;height:44px;border:5px solid var(--yel)}
-.c1{top:16%;left:12%;border-right:0!important;border-bottom:0!important;border-radius:10px 0 0 0}.c2{top:16%;right:12%;border-left:0!important;border-bottom:0!important;border-radius:0 10px 0 0}.c3{bottom:16%;left:12%;border-right:0!important;border-top:0!important;border-radius:0 0 0 10px}.c4{bottom:16%;right:12%;border-left:0!important;border-top:0!important;border-radius:0 0 10px 0}
-.finder .ln{position:absolute;left:14%;right:14%;top:50%;height:3px;background:var(--red);box-shadow:0 0 14px var(--red);animation:sweep 2.4s ease-in-out infinite alternate}
-@keyframes sweep{from{top:22%}to{top:76%}}@media(prefers-reduced-motion:reduce){.finder .ln{animation:none}}
-.finder svg.bc{position:absolute;inset:30% 24%;width:52%;height:40%;opacity:.5}
-.finder.live svg.bc{display:none}
-.fmsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;padding:0 12px}
-.ctl{display:grid;gap:12px}
-.btn{font:700 16px "Source Sans 3",sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn.y{background:var(--yel);color:#14201a}.btn.w{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.btn.g{background:var(--green);color:#fff}.btn.o{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1 1 180px}
-input,select{font:16px "Source Sans 3",sans-serif;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.hero input{border-color:transparent}
-.demo{font-size:14px;color:#d6eadf}.demo button{background:none;border:0;color:var(--yel);font:inherit;text-decoration:underline;cursor:pointer;padding:4px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
-.chip{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.finder.live video{display:block}.finder.live .bc{display:none}
+.c{position:absolute;width:30px;height:30px;border:4px solid var(--yel)}
+.c1{top:14%;left:14%;border-width:4px 0 0 4px;border-radius:8px 0 0 0}.c2{top:14%;right:14%;border-width:4px 4px 0 0;border-radius:0 8px 0 0}.c3{bottom:14%;left:14%;border-width:0 0 4px 4px;border-radius:0 0 0 8px}.c4{bottom:14%;right:14%;border-width:0 4px 4px 0;border-radius:0 0 8px 0}
+.ln{position:absolute;left:16%;right:16%;height:2px;background:var(--red);box-shadow:0 0 10px var(--red);animation:sw 2.2s ease-in-out infinite alternate}
+@keyframes sw{from{top:22%}to{top:76%}}@media(prefers-reduced-motion:reduce){.ln{animation:none;top:50%}}
+.bc{position:absolute;inset:32% 28%;width:44%;height:36%;opacity:.45}
+.fmsg{position:absolute;left:8px;right:8px;bottom:6px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{min-height:44px;padding:8px 12px;border-radius:12px;border:0;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.btn svg{width:18px;height:18px;flex:none}
+.y{background:var(--yel);color:#14201a}.w{background:rgba(255,255,255,.14);color:#fff}
+.try{font-size:13px;color:#cfe4d8;margin-top:8px}.try button{background:none;border:0;color:var(--yel);text-decoration:underline;padding:2px 3px;cursor:pointer;font-size:13px}
+.search{display:flex;gap:6px;margin:12px 0 8px}
+.search input{flex:1;min-height:44px;font-size:16px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sf)}
+.search button{min-width:44px;border-radius:12px;border:0;background:var(--green);color:#fff;cursor:pointer;display:grid;place-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-size:14px;font-weight:600;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin-top:14px}
-.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);color:inherit;text-decoration:none;border:1px solid var(--line)}
-.pc:hover{border-color:var(--green)}
-.pc .nm{font-weight:700;line-height:1.25}.pc .sub{font-size:14px;color:var(--mute)}
-.mk{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.mk span{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
-.sc{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:800 20px Archivo,sans-serif;color:#fff}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;font-size:13px;color:var(--mute)}
+.bar2 select{min-height:34px;font-size:14px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:var(--sf)}
+.list{background:var(--sf);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.it{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.it:first-child{border-top:0}.it:active{background:var(--bg)}
+.it b{display:block;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{font-size:13px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .ch{color:var(--mute)}
+.sc{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:800 15px Archivo,sans-serif;color:#fff}
 .s-g{background:var(--ok)}.s-m{background:var(--mid);color:#14201a}.s-r{background:var(--red)}
-.empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px;margin-top:14px}
-.note{font-size:14px;color:var(--mute)}
-.pd{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.pd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pd .full{grid-column:1/-1}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-.tag{background:var(--yel);color:#14201a;border-radius:18px;padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.tag .big{width:96px;height:96px}
-.tag p{margin:4px 0 0}
-.verdict{font:800 26px Archivo,sans-serif}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:#14201a;color:#fff;margin:6px 6px 0 0}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--green)}.bar i.hi{background:var(--red)}
-.org{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
-.org div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.org svg{width:40px;height:40px}
-.org b{display:block;line-height:1.2}.org small{color:var(--mute);font-size:14px}
-ul.warn{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-ul.warn li{padding:10px 12px 10px 14px;border-radius:12px;background:var(--bg);border-left:5px solid var(--red)}
-ul.warn li.i{border-left-color:var(--mid)}ul.warn li.g{border-left-color:var(--ok)}
-.disc{background:light-dark(#fff4d6,#2b2410);border:1px solid var(--mid);border-radius:14px;padding:12px 14px;font-size:14px}
-footer{padding:24px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-.scroll{overflow-x:auto}
-.back{color:var(--green);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:600px){table{font-size:14px}.tag{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}}
+.empty{padding:20px;text-align:center;color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:6px 2px}
+footer{font-size:13px;color:var(--mute);padding:14px 2px 0}
+/* Produktfenster */
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.45)}
+.sheet.on{display:flex;align-items:flex-end;justify-content:center}
+.win{background:var(--sf);width:100%;max-width:520px;max-height:94dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 14px 18px;overscroll-behavior:contain}
+@media(min-width:700px){.sheet.on{align-items:center}.win{border-radius:20px;max-height:90dvh}}
+.grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 8px}
+.hd{display:grid;grid-template-columns:58px minmax(0,1fr) 36px;gap:10px;align-items:center}
+.hd h2{font-size:19px}.hd small{color:var(--mute);font-size:13px;display:block}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+.ring{width:58px;height:58px}
+.vd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 2px;font-size:13px}
+.pill{padding:1px 8px;border-radius:99px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.pill.v{color:#fff;border:0}
+.sec{margin-top:12px}.sec h3{font:700 12px "Source Sans 3",sans-serif;color:var(--mute);margin:0 0 6px;letter-spacing:.02em}
+.nt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nt div{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center;border-bottom:3px solid var(--line)}
+.nt div.g{border-color:var(--ok)}.nt div.m{border-color:var(--mid)}.nt div.r{border-color:var(--red)}
+.nt b{display:block;font:700 15px Archivo,sans-serif;white-space:nowrap}.nt span{font-size:12px;color:var(--mute);display:block;line-height:1.2}
+.por{font-size:13px;color:var(--mute);margin-top:4px}
+.org{display:flex;flex-wrap:wrap;gap:6px}
+.org span{display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 5px;border-radius:99px;background:light-dark(#e6f2eb,#1b2b23);font-size:13px;font-weight:600}
+.org svg{width:20px;height:20px;color:var(--green)}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.wl li{font-size:14px;padding-left:16px;position:relative;line-height:1.35}
+.wl li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.wl li.i::before{background:var(--mid)}.wl li.g::before{background:var(--ok)}
+.wl b{font-weight:700}
+.amt{background:light-dark(#fff6d6,#2a2410);border-radius:12px;padding:8px 10px;font-size:14px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+details table{width:100%;border-collapse:collapse;font-size:13px}details td{padding:4px 2px;border-bottom:1px solid var(--line)}details td+td{text-align:right;white-space:nowrap}
+.disc{font-size:12px;color:var(--mute);margin-top:12px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="#start"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="4" fill="#ffd64a"/><path d="M7 9v10M10 9v10M12 9v10M15 9v10M19 9v10M21 9v10" stroke="#14201a" stroke-width="1.6"/></svg>Lebensmittel-Scanner</a>
-  <nav class="tabs" aria-label="Hauptnavigation">
-    <a href="#start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg>Scannen</a>
-    <a href="#suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Suchen</a>
-    <a href="#katalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18l-2 11H5L3 9zM8 9l4-6 4 6"/></svg>Märkte</a>
-  </nav>
-  <span class="badge" id="mode">Demo-Daten</span>
-</header>
-
-<main>
-<section class="view" id="v-start">
-  <div class="hero band"><div class="wrap">
-    <h1>Barcode scannen, wissen was drin ist</h1>
-    <p>Halte die Kamera auf den Strichcode eines Produkts aus Edeka, Rewe, Aldi, Lidl oder jedem anderen Markt. Du siehst Nährwerte, eine Bewertung und worauf du achten solltest.</p>
-    <div class="scan">
-      <div class="finder" id="finder">
-        <video id="vid" playsinline muted></video>
-        <svg class="bc" viewBox="0 0 100 60" aria-hidden="true"><g fill="#fff"><rect x="2" width="3" height="60"/><rect x="8" width="2" height="60"/><rect x="13" width="5" height="60"/><rect x="21" width="2" height="60"/><rect x="26" width="4" height="60"/><rect x="33" width="2" height="60"/><rect x="38" width="6" height="60"/><rect x="47" width="2" height="60"/><rect x="52" width="3" height="60"/><rect x="58" width="5" height="60"/><rect x="66" width="2" height="60"/><rect x="71" width="4" height="60"/><rect x="78" width="2" height="60"/><rect x="83" width="6" height="60"/><rect x="92" width="2" height="60"/><rect x="96" width="3" height="60"/></g></svg>
-        <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><span class="ln"></span>
-        <div class="fmsg" id="fmsg">Kamera ist aus</div>
-      </div>
-      <div class="ctl">
-        <button class="btn y" id="cam">Kamera starten</button>
-        <label class="btn w" for="photo">Foto vom Barcode wählen</label>
-        <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-        <form class="row" id="eanf"><input id="ean" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Barcode-Nummer eingeben" aria-label="Barcode-Nummer"><button class="btn y">Los</button></form>
-        <div class="demo">Zum Ausprobieren: <button data-ean="3017620422003">Nutella</button> <button data-ean="5449000000996">Coca-Cola</button> <button data-ean="haferflocken">Haferflocken</button></div>
-      </div>
-    </div>
-  </div></div>
-  <div class="band"><div class="wrap">
-    <h2>Zuletzt angesehen</h2>
-    <div class="grid" id="recent"></div>
-  </div></div>
-</section>
-
-<section class="view" id="v-suche"><div class="band"><div class="wrap">
-  <h1>Produkt suchen</h1>
-  <form class="row" id="sf" style="margin-top:16px"><input id="q" type="search" placeholder="z. B. Joghurt, Haferflocken, Chips" aria-label="Suchbegriff" autocomplete="off"><button class="btn g">Suchen</button></form>
-  <p class="note" id="snote"></p>
-  <div class="grid" id="sres"></div>
-</div></div></section>
-
-<section class="view" id="v-katalog"><div class="band"><div class="wrap">
-  <h1>Katalog nach Supermarkt</h1>
-  <p class="note">Produkte, die in Berliner Filialen der Ketten erhältlich sind. Wähle einen Markt und eine Kategorie.</p>
-  <div class="chips" id="chains" role="group" aria-label="Supermarkt"></div>
-  <div class="row"><select id="cat" aria-label="Kategorie"></select><select id="sort" aria-label="Sortierung"><option value="s">Gesündeste zuerst</option><option value="a">Alphabetisch</option></select></div>
-  <p class="note" id="knote"></p>
-  <div class="grid" id="kres"></div>
-</div></div></section>
-
-<section class="view" id="v-produkt"><div class="band"><div class="wrap" id="pbody"></div></div></section>
+<header><span class="logo"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="4" fill="#ffd64a"/><path d="M7 9v10M10 9v10M12 9v10M15 9v10M19 9v10M21 9v10" stroke="#14201a" stroke-width="1.6"/></svg>Lebensmittel-Scanner</span><span class="badge" id="mode">Demo</span></header>
+<main class="app">
+ <section class="scan">
+  <div class="finder" id="finder">
+   <video id="vid" playsinline muted></video>
+   <svg class="bc" viewBox="0 0 100 60" aria-hidden="true"><g fill="#fff"><rect x="2" width="3" height="60"/><rect x="8" width="2" height="60"/><rect x="13" width="5" height="60"/><rect x="21" width="2" height="60"/><rect x="26" width="4" height="60"/><rect x="33" width="2" height="60"/><rect x="38" width="6" height="60"/><rect x="47" width="2" height="60"/><rect x="52" width="3" height="60"/><rect x="58" width="5" height="60"/><rect x="66" width="2" height="60"/><rect x="71" width="4" height="60"/><rect x="78" width="2" height="60"/><rect x="83" width="6" height="60"/><rect x="92" width="2" height="60"/><rect x="96" width="3" height="60"/></g></svg>
+   <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><span class="ln"></span>
+   <div class="fmsg" id="fmsg">Barcode scannen oder Produkt suchen</div>
+  </div>
+  <div class="acts">
+   <button class="btn y" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scannen</span></button>
+   <label class="btn w" for="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>Foto</label>
+   <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+  </div>
+  <div class="try">Beispiele: <button data-id="3017620422003">Nutella</button><button data-id="5449000000996">Coca-Cola</button><button data-id="haferflocken">Haferflocken</button><button data-id="lachs">Lachs</button></div>
+ </section>
+ <form class="search" id="sf" role="search"><input id="q" type="search" placeholder="Produkt oder Barcode-Nummer" aria-label="Produkt oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button aria-label="Suchen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form>
+ <div class="chips" id="chains" role="group" aria-label="Supermarkt"></div>
+ <div class="bar2"><span id="cnt"></span><select id="cat" aria-label="Kategorie"></select></div>
+ <div class="list" id="list"></div>
+ <p class="note" id="note"></p>
+ <footer>Kein medizinischer Rat. Daten: <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (ODbL); Beispielprodukte mit gerundeten Durchschnittswerten. Empfehlungen nach DGE und WHO.</footer>
 </main>
-
-<footer><div class="wrap">Kein medizinischer Rat: Die Angaben dienen der allgemeinen Information und ersetzen keine ärztliche oder ernährungsfachliche Beratung. Produktdaten live von <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (Lizenz ODbL); Beispielprodukte in dieser Vorschau sind gerundete Durchschnittswerte. Empfehlungen orientieren sich an DGE und WHO.</div></footer>
-
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pname"><div class="win" id="win"></div></div>
 <script>
 {
 const CHAINS=['Edeka','Rewe','Aldi','Lidl','Netto','Penny','Kaufland'];
@@ -235,30 +208,6 @@ function limit(p){const n=nut(p),u=p.liq?'ml':'g',c=[];
  c.sort((a,b)=>a[0]-b[0]);const m=c[0];
  return m&&m[0]<1500?`Ab etwa <b>${fmt(Math.round(m[0]/5)*5,0)} ${u}</b> am Tag erreichst du allein mit diesem Produkt ${m[1]}.`:''}
 
-function card(p){const s=score(p),[cl]=band(s);
- return `<a class="pc" href="#p-${esc(p.id)}"><span class="sc ${cl}">${s}</span><span><span class="nm">${esc(p.name)}</span><br><span class="sub">${esc(p.brand)} · ${esc(p.cat)}</span><span class="mk">${(p.mk||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</span></span></a>`}
-const list=(el,arr,msg)=>{$(el).innerHTML=arr.length?arr.map(card).join(''):`<div class="empty">${msg}</div>`};
-
-function ring(s,cl){const c=2*Math.PI*42,col=cl=='s-g'?'var(--ok)':cl=='s-m'?'var(--mid)':'var(--red)';
- return `<svg class="big" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff" stroke="rgba(0,0,0,.12)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*s/100} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="28" fill="#14201a">${s}</text></svg>`}
-
-function renderProduct(p){
- const s=score(p),[cl,lab,txt]=band(s),n=nut(p),u=p.liq?'ml':'g',por=p.por||100,ben=benefits(p),w=warnings(p),lim=limit(p);
- const rows=NK.map(k=>{const v=n[k];if(v==null)return'';const pv=v*por/100,pct=RI[k]?pv/RI[k]*100:0,hi=['sugar','sat','salt','fat','kcal'].includes(k)&&pct>25;
-  return `<tr><td>${NL[k]}</td><td class="n">${fmt(v)} ${k=='kcal'?'kcal':'g'}</td><td class="n">${fmt(pv)} ${k=='kcal'?'kcal':'g'}</td><td><div class="bar" title="${fmt(pct,0)} %"><i class="${hi?'hi':''}" style="width:${clamp(pct,0,100)}%"></i></div><span class="note">${fmt(pct,0)} %</span></td></tr>`}).join('');
- $('#pbody').innerHTML=`<a class="back" href="#${esc(store('lastView')||'start')}">← Zurück</a>
- <div class="pd">
-  <div class="full"><h1>${esc(p.name)}</h1><p class="note">${esc(p.brand)} · ${esc(p.cat)}${p.ean?' · EAN '+esc(p.ean):''}</p><div class="mk">${(p.mk||[]).map(m=>`<span>${esc(m)}</span>`).join('')||'<span>Keine Marktangabe</span>'}</div></div>
-  <div class="tag full">${ring(s,cl)}<div><div class="verdict">${lab}</div><p>${txt} Unsere Bewertung von 0 bis 100 berücksichtigt Zucker, Fett, Salz, Ballaststoffe, Eiweiß und Verarbeitungsgrad.</p>${p.ns?`<span class="pill">Nutri-Score ${esc(String(p.ns).toUpperCase())}</span>`:''}${p.nova?`<span class="pill">NOVA ${esc(p.nova)}</span>`:''}</div></div>
-  <div class="box"><h2>Gut für</h2>${ben.length?`<div class="org">${ben.map(b=>`<div><svg viewBox="0 0 40 40" style="color:var(--green)">${IC[b[0]]}</svg><span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></span></div>`).join('')}</div>`:'<p class="note">Keine nennenswerten Nährstoffe, die bestimmte Organe besonders unterstützen.</p>'}</div>
-  <div class="box"><h2>Darauf achten</h2>${w.length?`<ul class="warn">${w.map(x=>`<li class="${x[0]}"><b>${esc(x[1])}</b><br>${esc(x[2])}</li>`).join('')}</ul>`:'<p class="note">Keine Auffälligkeiten.</p>'}</div>
-  <div class="box full"><h2>Nährwerte</h2><div class="scroll"><table><thead><tr><th>Nährstoff</th><th class="n">pro 100 ${u}</th><th class="n">pro Portion (${fmt(por,0)} ${u})</th><th>vom Tagesbedarf</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Tagesbedarf bezogen auf die EU-Referenzmenge für Erwachsene (2000 kcal), Ballaststoffe nach DGE (30 g).</p></div>
-  <div class="box"><h2>Wie viel ist sinnvoll?</h2><p>${esc(ADVICE[p.cat]||ADVICE.Sonstiges)}</p>${lim?`<p>${lim}</p>`:''}<p class="note">Eine Portion sind hier ${fmt(por,0)} ${u}.</p></div>
-  <div class="box"><h2>Zutaten</h2><p>${esc(p.ing||'Keine Zutatenliste vorhanden.')}</p></div>
-  <div class="disc full"><b>Kein medizinischer Rat.</b> Diese Einschätzung ist allgemein und berücksichtigt keine Krankheiten, Allergien, Schwangerschaft oder Medikamente. Bei Fragen zur Ernährung wende dich an Ärztin, Arzt oder Ernährungsfachkraft.</div>
- </div>`;
- const r=(store('recent')||[]).filter(x=>x!==p.id);r.unshift(p.id);store('recent',r.slice(0,8));scrollTo(0,0)}
-
 // --- Open Food Facts ---
 const CHAINMAP={edeka:'Edeka',rewe:'Rewe',aldi:'Aldi','aldi-nord':'Aldi','aldi-sud':'Aldi',lidl:'Lidl',netto:'Netto','netto-marken-discount':'Netto',penny:'Penny',kaufland:'Kaufland'};
 const ALLG={'en:milk':'Milch','en:soybeans':'Soja','en:nuts':'Schalenfrüchte','en:gluten':'Gluten','en:eggs':'Eier','en:fish':'Fisch','en:peanuts':'Erdnüsse','en:celery':'Sellerie','en:mustard':'Senf','en:sesame-seeds':'Sesam','en:crustaceans':'Krebstiere','en:sulphur-dioxide-and-sulphites':'Sulfite','en:lupin':'Lupinen','en:molluscs':'Weichtiere'};
@@ -278,67 +227,87 @@ async function lookup(code){if(cache.has(code))return cache.get(code);if(cache.h
 async function offSearch(q,chain){const ps=new URLSearchParams({search_terms:q||'',search_simple:'1',action:'process',json:'1',page_size:'24',fields:FIELDS,tagtype_0:'countries',tag_contains_0:'contains',tag_0:'germany'});
  if(chain){ps.set('tagtype_1','stores');ps.set('tag_contains_1','contains');ps.set('tag_1',chain.toLowerCase())}
  const j=await getJSON(`${OFF}/cgi/search.pl?${ps}`,9000);return (j.products||[]).filter(o=>o.code).map(o=>{const p=fromOFF(o);if(chain&&!p.mk.includes(chain))p.mk.push(chain);cache.set(p.id,p);return p})}
-getJSON(`${OFF}/api/v2/product/3017620422003.json?fields=code`,4000).then(j=>{if(j&&j.code){live=true;$('#mode').textContent='Live: Open Food Facts'}}).catch(()=>{});
+getJSON(`${OFF}/api/v2/product/3017620422003.json?fields=code`,4000).then(j=>{if(j&&j.code){live=true;$('#mode').textContent='Live';refresh()}}).catch(()=>{});
 
-// --- Ansichten ---
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
-async function route(){const h=location.hash.slice(1)||'start';
- if(h!=='start')stopCam();
- if(h.startsWith('p-')){const id=h.slice(2);show('produkt');let p=cache.get(id);if(!p&&id.startsWith('off-'))p=await lookup(id.slice(4));p?renderProduct(p):($('#pbody').innerHTML='<a class="back" href="#start">← Zurück</a><div class="empty">Produkt nicht gefunden.</div>');return}
- const v=['start','suche','katalog'].includes(h)?h:'start';store('lastView',v);show(v);
- if(v==='start')list('#recent',(store('recent')||[]).map(i=>cache.get(i)).filter(Boolean),'Noch nichts gescannt. Probier eines der Beispiele oben aus.');
- if(v==='katalog')runCatalog();if(v==='suche')$('#q').focus({preventScroll:true})}
+// --- Oberfläche ---
+const TL={fat:[3,17.5],sat:[1.5,5],sugar:[5,22.5],salt:[.3,1.5]};
+function light(k,v,p){if(v==null)return'';const f=p.liq?2:1;
+ if(TL[k]){if(k==='sugar'&&p.fv)return'm';return v*f<=TL[k][0]?'g':v*f>TL[k][1]?'r':'m'}
+ if(k==='fiber')return v>=6?'g':v>=3?'m':'';if(k==='prot')return v>=10?'g':'';if(k==='kcal')return v<150?'g':v<=400?'m':'r';return''}
+const SHORT={kcal:'kcal',fat:'Fett',sat:'ges. Fett',carb:'Kohlenh.',sugar:'Zucker',fiber:'Ballastst.',prot:'Eiweiß',salt:'Salz'};
+const ORDER=['kcal','sugar','fat','salt','sat','carb','prot','fiber'];
+function item(p){const s=score(p),[cl]=band(s);
+ return `<a class="it" href="#p-${esc(p.id)}"><span class="sc ${cl}">${s}</span><span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${esc(p.cat)}</small></span><span class="ch" aria-hidden="true">›</span></a>`}
+function ring(s,cl){const c=2*Math.PI*42,col=cl=='s-g'?'var(--ok)':cl=='s-m'?'var(--mid)':'var(--red)';
+ return `<svg class="ring" viewBox="0 0 100 100" aria-label="Bewertung ${s} von 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*s/100} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="60" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="30" fill="currentColor">${s}</text></svg>`}
+function renderProduct(p){
+ const s=score(p),[cl,lab,txt]=band(s),n=nut(p),u=p.liq?'ml':'g',por=p.por||100,ben=benefits(p),w=warnings(p),lim=limit(p);
+ const unit=k=>k==='kcal'?'':' g';
+ const tiles=ORDER.filter(k=>n[k]!=null).map(k=>`<div class="${light(k,n[k],p)}"><b>${fmt(n[k],k==='kcal'?0:1)}${unit(k)}</b><span>${SHORT[k]}</span></div>`).join('');
+ const rows=NK.filter(k=>n[k]!=null).map(k=>{const pv=n[k]*por/100;return `<tr><td>${NL[k]}</td><td>${fmt(pv,k==='kcal'?0:1)}${k==='kcal'?' kcal':' g'}</td><td>${RI[k]?fmt(pv/RI[k]*100,0)+' %':''}</td></tr>`}).join('');
+ $('#win').innerHTML=`<div class="grip"></div>
+ <div class="hd">${ring(s,cl)}<div><h2 id="pname">${esc(p.name)}</h2><small>${esc(p.brand)} · ${esc(p.cat)}</small></div><button class="x" id="close" aria-label="Schließen">×</button></div>
+ <div class="vd"><span class="pill v ${cl}">${lab}</span>${p.ns?`<span class="pill">Nutri-Score ${esc(String(p.ns).toUpperCase())}</span>`:''}${p.nova?`<span class="pill">NOVA ${esc(p.nova)}</span>`:''}<span>${txt}</span></div>
+ <div class="sec"><h3>Nährwerte pro 100 ${u}</h3><div class="nt">${tiles}</div></div>
+ ${ben.length?`<div class="sec"><h3>Gut für</h3><div class="org">${ben.map(b=>`<span><svg viewBox="0 0 40 40">${IC[b[0]]}</svg>${esc(b[1])}</span>`).join('')}</div></div>`:''}
+ <div class="sec"><h3>Darauf achten</h3>${w.length?`<ul class="wl">${w.map(x=>`<li class="${x[0]}"><b>${esc(x[1])}:</b> ${esc(x[2])}</li>`).join('')}</ul>`:'<p class="note">Keine Auffälligkeiten.</p>'}</div>
+ <div class="sec"><h3>Wie viel?</h3><div class="amt">${esc(ADVICE[p.cat]||ADVICE.Sonstiges)}${lim?' '+lim:''}</div></div>
+ <details><summary>Pro Portion (${fmt(por,0)} ${u}) und Tagesbedarf</summary><table>${rows}</table><p class="note">Bezogen auf 2000 kcal (EU-Referenz), Ballaststoffe 30 g (DGE).</p></details>
+ <details><summary>Zutaten${(p.mk||[]).length?' und Märkte':''}</summary><p>${esc(p.ing||'Keine Zutatenliste vorhanden.')}</p>${(p.mk||[]).length?`<p class="note">Erhältlich bei: ${esc(p.mk.join(', '))}</p>`:''}${p.ean?`<p class="note">EAN ${esc(p.ean)}</p>`:''}</details>
+ <p class="disc">Kein medizinischer Rat. Allgemeine Einschätzung ohne Berücksichtigung von Krankheiten, Allergien, Schwangerschaft oder Medikamenten.</p>`;
+ $('#close').addEventListener('click',closeSheet);
+ const r=(store('recent')||[]).filter(x=>x!==p.id);r.unshift(p.id);store('recent',r.slice(0,8))}
+function openSheet(){$('#sheet').classList.add('on');document.body.style.overflow='hidden';$('#win').scrollTop=0;setTimeout(()=>$('#close')?.focus({preventScroll:true}),30)}
+function closeSheet(){if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search);$('#sheet').classList.remove('on');document.body.style.overflow=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+async function route(){const h=location.hash.slice(1);
+ if(!h.startsWith('p-')){$('#sheet').classList.remove('on');document.body.style.overflow='';return}
+ stopCam();const id=h.slice(2);let p=cache.get(id);if(!p&&id.startsWith('off-'))p=await lookup(id.slice(4));
+ if(p){renderProduct(p);openSheet()}else{closeSheet();fmsg('Produkt nicht gefunden.')}}
 addEventListener('hashchange',route);
 
-// Suche
-let st;
-async function runSearch(){const q=$('#q').value.trim().toLowerCase();store('q',q);
- const loc=DEMO.filter(p=>!q||(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(q));list('#sres',loc,'Kein Beispielprodukt gefunden.');
- $('#snote').textContent=live?'Suche in Open Food Facts …':'Vorschau: Suche in den Beispielprodukten. In der fertigen Website wird die ganze Open-Food-Facts-Datenbank durchsucht.';
- if(live&&q){try{const r=await offSearch(q);list('#sres',[...loc,...r],'Nichts gefunden.');$('#snote').textContent=`${r.length} Treffer aus Open Food Facts`}catch(e){$('#snote').textContent='Open Food Facts gerade nicht erreichbar, zeige Beispielprodukte.'}}}
-$('#sf').addEventListener('submit',e=>{e.preventDefault();runSearch()});
-$('#q').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(runSearch,live?450:80)});
-$('#q').value=store('q')||'';
-
-// Katalog
-let chain=store('chain')||'';
-const cats=['Alle Kategorien',...new Set(DEMO.map(p=>p.cat))];
-$('#cat').innerHTML=cats.map((c,i)=>`<option value="${i?esc(c):''}">${esc(c)}</option>`).join('');
-$('#cat').value=store('cat')||'';
-function chainChips(){$('#chains').innerHTML=['',...CHAINS].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===chain}">${c||'Alle Märkte'}</button>`).join('')}
-async function runCatalog(){chainChips();const cat=$('#cat').value;store('cat',cat);store('chain',chain);
- let arr=DEMO.filter(p=>(!chain||p.mk.includes(chain))&&(!cat||p.cat===cat));
- const sort=a=>$('#sort').value==='a'?a.sort((x,y)=>x.name.localeCompare(y.name,'de')):a.sort((x,y)=>score(y)-score(x));
- list('#kres',sort(arr),'Keine Produkte in dieser Auswahl.');
- $('#knote').textContent=live?'':'Vorschau mit Beispielprodukten, die es in den meisten Berliner Filialen gibt. Live werden die Produkte je Kette aus Open Food Facts geladen.';
- if(live&&chain){$('#knote').textContent=`Lade Produkte von ${chain} …`;try{const r=await offSearch(cat,chain);list('#kres',sort([...arr,...r]),'Keine Produkte gefunden.');$('#knote').textContent=`${r.length} weitere Produkte von ${chain} aus Open Food Facts`}catch(e){$('#knote').textContent='Open Food Facts gerade nicht erreichbar.'}}}
-$('#chains').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){chain=b.dataset.c;runCatalog()}});
-$('#cat').addEventListener('change',runCatalog);$('#sort').addEventListener('change',runCatalog);
+// Liste: Suche + Markt + Kategorie
+let chain=store('chain')||'',qt;
+$('#chains').innerHTML=['',...CHAINS].map(c=>`<button class="chip" data-c="${c}">${c||'Alle Märkte'}</button>`).join('');
+const cats=['',...new Set(DEMO.map(p=>p.cat))];
+$('#cat').innerHTML=cats.map(c=>`<option value="${esc(c)}">${c?esc(c):'Alle Kategorien'}</option>`).join('');
+$('#cat').value=store('cat')||'';$('#q').value=store('q')||'';
+async function refresh(){
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===chain));
+ const q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value;store('q',q);store('cat',cat);store('chain',chain);
+ const loc=DEMO.filter(p=>(!chain||p.mk.includes(chain))&&(!cat||p.cat===cat)&&(!q||(p.name+' '+p.brand+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>score(b)-score(a));
+ const show=a=>{$('#list').innerHTML=a.length?a.map(item).join(''):'<div class="empty">Nichts gefunden.</div>';$('#cnt').textContent=`${a.length} Produkte`};
+ show(loc);$('#note').textContent=live?'':'Vorschau mit Beispielprodukten. Online werden alle Produkte aus Open Food Facts geladen.';
+ if(live&&(q||chain)){$('#note').textContent='Suche in Open Food Facts …';try{const r=await offSearch(q||cat,chain);const ids=new Set(loc.map(p=>p.id));show([...loc,...r.filter(p=>!ids.has(p.id))]);$('#note').textContent=''}catch(e){$('#note').textContent='Open Food Facts gerade nicht erreichbar.'}}}
+$('#chains').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){chain=b.dataset.c;refresh()}});
+$('#cat').addEventListener('change',refresh);
+$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(refresh,live?450:60)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.replace(/\s/g,'');if(/^\d{8,14}$/.test(v))found(v);else{$('#q').blur();refresh()}});
+document.querySelector('.try').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash='p-'+b.dataset.id});
 
 // Scanner
 const fmsg=t=>$('#fmsg').textContent=t;
-let stream=null,timer=null,zx=null;
-async function found(code){stopCam();fmsg(`Erkannt: ${code}`);const p=await lookup(code);
- if(p)location.hash='p-'+p.id;else fmsg(live?`Produkt ${code} ist noch nicht in Open Food Facts erfasst.`:`Barcode ${code} erkannt. In dieser Vorschau gibt es nur Beispielprodukte; die fertige Website fragt Open Food Facts ab.`)}
+let stream=null,timer=null,zx=null,busy=false;
+async function found(code){if(busy)return;busy=true;stopCam();fmsg(`Erkannt: ${code}`);const p=await lookup(code);busy=false;
+ if(p)location.hash='p-'+p.id;else fmsg(live?`${code} ist noch nicht in Open Food Facts.`:`${code} erkannt – in der Vorschau gibt es nur Beispielprodukte.`)}
 function loadZX(){return window.ZXing?Promise.resolve(window.ZXing):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>ok(window.ZXing);s.onerror=no;document.head.append(s)})}
 const hasBD=()=>'BarcodeDetector'in window;
 const bd=()=>new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
 async function startCam(){
- if(stream){stopCam();return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){stream=null;fmsg('Kamera nicht verfügbar. Nutze „Foto vom Barcode wählen“ oder gib die Nummer ein.');return}
- const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});$('#finder').classList.add('live');$('#cam').textContent='Kamera stoppen';fmsg('Barcode in den Rahmen halten …');
- if(hasBD()){const d=bd();timer=setInterval(async()=>{try{const r=await d.detect(v);if(r[0])found(r[0].rawValue)}catch(e){}},300)}
- else{try{const Z=await loadZX();zx=new Z.BrowserMultiFormatReader();zx.decodeFromStream(stream,v,(r)=>{if(r)found(r.getText())})}catch(e){fmsg('Scanner-Bibliothek konnte nicht geladen werden.')}}}
-function stopCam(){clearInterval(timer);timer=null;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#finder').classList.remove('live');$('#cam').textContent='Kamera starten'}
+ if(stream){stopCam();fmsg('Kamera aus');return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){stream=null;fmsg('Kamera nicht verfügbar – nutze „Foto“ oder tippe die Nummer ein.');return}
+ const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});$('#finder').classList.add('live');$('#cam span').textContent='Stopp';fmsg('Barcode in den Rahmen halten');
+ if(hasBD()){const d=bd();timer=setInterval(async()=>{try{const r=await d.detect(v);if(r[0])found(r[0].rawValue)}catch(e){}},250)}
+ else{try{const Z=await loadZX();zx=new Z.BrowserMultiFormatReader();zx.decodeFromStream(stream,v,r=>{if(r)found(r.getText())})}catch(e){fmsg('Scanner konnte nicht geladen werden.')}}}
+function stopCam(){clearInterval(timer);timer=null;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#finder').classList.remove('live');$('#cam span').textContent='Scannen'}
 $('#cam').addEventListener('click',startCam);
-$('#photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;fmsg('Lese Barcode aus dem Foto …');const url=URL.createObjectURL(f);
+$('#photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;fmsg('Lese Barcode …');const url=URL.createObjectURL(f);
  try{if(hasBD()){const r=await bd().detect(await createImageBitmap(f));if(r[0])return found(r[0].rawValue)}
   const Z=await loadZX();const r=await new Z.BrowserMultiFormatReader().decodeFromImageUrl(url);found(r.getText())}
- catch(err){fmsg('Kein Barcode im Foto erkannt. Versuch es näher und schärfer, oder gib die Nummer ein.')}finally{URL.revokeObjectURL(url);e.target.value=''}});
-$('#eanf').addEventListener('submit',e=>{e.preventDefault();const c=$('#ean').value.replace(/\D/g,'');if(c.length>=8)found(c);else fmsg('Bitte 8 bis 14 Ziffern eingeben.')});
-document.querySelector('.demo').addEventListener('click',e=>{const b=e.target.closest('[data-ean]');if(b)location.hash='p-'+b.dataset.ean});
+ catch(err){fmsg('Kein Barcode erkannt – näher ran oder Nummer eintippen.')}finally{URL.revokeObjectURL(url);e.target.value=''}});
 
-route();
+refresh();route();
 }
 </script>
 </body>

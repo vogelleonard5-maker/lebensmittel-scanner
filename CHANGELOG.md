@@ -1,5 +1,16 @@
 # Änderungen
 
+## v0.5.0 – 2026-12-10
+
+Aktuellere Produktfotos, erzeugte Bilder und Gentechnik-Warnung.
+
+- Produktfoto: Unter allen Vorderseiten-Fotos bei Open Food Facts wird das zuletzt hochgeladene gewählt (statt des Standardfotos); Upload-Datum wird angezeigt, Fotos älter als 2 Jahre werden markiert
+- Eigenes Foto aufnehmen (wird auf dem Gerät gespeichert und hat Vorrang), Link zum Aktualisieren auf Open Food Facts
+- Produkte ohne Foto bekommen ein automatisch erzeugtes Bild (Flasche, Packung, Obst, Fisch in Markenfarbe mit Initialen)
+- Gentechnik: Bei deklarierten gentechnisch veränderten Zutaten erscheint eine große rote Meldung, die man mit „Verstanden“ wegtippen muss, dazu ein rotes Banner im Infofenster und ein „GVO“-Hinweis in der Liste
+- „Ohne Gentechnik“ bzw. Bio wird grün markiert; bei tierischen Produkten Hinweis auf möglicherweise gentechnisch verändertes Futter
+- Beispielprodukt mit Gentechnik zum Testen (Mikrowellen-Popcorn, Importware)
+
 ## v0.4.0 – 2026-12-10
 
 Produktbilder, Ernährungsprofil und Login.

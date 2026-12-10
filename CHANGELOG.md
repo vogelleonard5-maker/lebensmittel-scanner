@@ -1,5 +1,25 @@
 # Änderungen
 
+## v0.7.1 – 2026-12-10
+
+Rechtschreibung, richtige Produkte und bessere Fotos.
+
+Commit: (folgt)
+
+- Beispielprodukte sind jetzt echte Produkte mit Barcode statt „Eigenmarke“ oder „Importware“: Blütenzarte Köllnflocken, Nutella 450 g, Coca-Cola 0,33 l, GUT&GÜNSTIG Vollmilch, Gouda und Bio-Eier (Edeka), Milbona Joghurt (Lidl), Ehrmann Almighurt Erdbeere, Müller’s Mühle Beluga-Linsen, Seeberger Walnusskerne, funny-frisch Chipsfrisch, Golden Seafood Lachs (Aldi), Wiltmann Rauchsalami, Alnatura Soja Drink, Gerolsteiner Sprudel, ja! Roggenvollkornbrot. Nährwerte, Zutaten, Siegel und Märkte einzeln geprüft
+- Die zwei Gentechnik-Beispiele heißen jetzt „Popcorn aus Gentechnik-Mais“ und „Erdnuss-Riegel mit Gentechnik“ und sind überall als „Ausgedachtes Beispiel“ markiert
+- Herkunft mit Quelle (z. B. Kölln: Hafer je zur Hälfte aus Norddeutschland und Finnland; Aldi: Lachs aus Norwegen) und Betriebscode
+- Gentechnik-Abzeichen eindeutig: JA, NEIN oder UNKLAR mit Grund („mit Siegel“, „laut Packung“, „wegen Milch“), Spaltenkopf „Gentechnik?“; „Nicht deklariert“ heißt jetzt „Keine Gentechnik (laut Packung)“
+- Filter: Mit Gentechnik, Ohne Gentechnik, Nur mit Siegel, Unklar
+- Prüfung erkennt auch Stärke, Glukosesirup, Dextrose, Lecithin und Pflanzenöl als Zutaten, die oft aus Gentechnik-Pflanzen stammen (nicht bei Weizen, Kartoffel oder Sonnenblume)
+- Obst und Gemüse: „Von diesem Obst oder Gemüse gibt es in der EU keine zugelassenen Gentechnik-Sorten.“
+- Fotos: geprüftes Frontfoto sofort, online wird das neueste nachgeladen; weitere Frontfotos, ausgewähltes Foto und erstes hochgeladenes Foto als Ersatz; Bildpfad für 8-stellige Barcodes (z. B. Lidl) korrigiert
+- Gescannte Beispielprodukte zeigen die geprüften Daten, Suchergebnisse doppeln sie nicht mehr
+- Texte korrigiert: Grammatik („enthält aber viel …“), Siegelname „Ohne GenTechnik“, „Gesündere Wahl“, Tipps und leere Profil-Ansicht
+- Zuckergrenze: Obergrenze der WHO von 50 g, gezählt wird nur zugesetzter Zucker (nicht der aus Obst und Milch)
+- DGE-Empfehlungen aktualisiert (z. B. etwa ein Ei pro Woche, mindestens 125 g Hülsenfrüchte pro Woche)
+- Gespeicherte Beispieltage aus v0.7.0 werden einmalig durch neue mit den echten Produkten ersetzt; eigene Einträge bleiben
+
 ## v0.7.0 – 2026-12-10
 
 Neues Layout, Login fürs Handy und Beispielprofil. Alles einmal durchgeprüft.

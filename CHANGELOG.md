@@ -4,7 +4,7 @@
 
 Rechtschreibung, richtige Produkte und bessere Fotos.
 
-Commit: (folgt)
+Commit: [2702114](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/27021143a15155cda39d5108cbc663fa396d1698)
 
 - Beispielprodukte sind jetzt echte Produkte mit Barcode statt „Eigenmarke“ oder „Importware“: Blütenzarte Köllnflocken, Nutella 450 g, Coca-Cola 0,33 l, GUT&GÜNSTIG Vollmilch, Gouda und Bio-Eier (Edeka), Milbona Joghurt (Lidl), Ehrmann Almighurt Erdbeere, Müller’s Mühle Beluga-Linsen, Seeberger Walnusskerne, funny-frisch Chipsfrisch, Golden Seafood Lachs (Aldi), Wiltmann Rauchsalami, Alnatura Soja Drink, Gerolsteiner Sprudel, ja! Roggenvollkornbrot. Nährwerte, Zutaten, Siegel und Märkte einzeln geprüft
 - Die zwei Gentechnik-Beispiele heißen jetzt „Popcorn aus Gentechnik-Mais“ und „Erdnuss-Riegel mit Gentechnik“ und sind überall als „Ausgedachtes Beispiel“ markiert

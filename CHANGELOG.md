@@ -4,6 +4,8 @@
 
 Gentechnik-Meldung kommt zuerst.
 
+Commit: [2405a9d](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/2405a9d3d1047df50666147a5b7713df4502dd76)
+
 - Bei gekennzeichneten Produkten erscheint die Gentechnik-Meldung sofort als erste Info, noch bevor das Infofenster aufgeht; erst nach „Verstanden“ öffnet sich das Produkt
 - Rotes Gentechnik-Banner steht ganz oben im Infofenster
 - Erkennung prüft zusätzlich die englische und allgemeine Zutatenliste von Open Food Facts

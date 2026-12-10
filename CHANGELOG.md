@@ -1,5 +1,16 @@
 # Änderungen
 
+## v0.3.0 – 2026-12-10
+
+Scanner repariert, übersichtlicheres Infofenster, Herkunft und klare Empfehlung.
+
+- Scanner: nutzt das eingebaute BarcodeDetector-API und lädt sonst einen Polyfill (barcode-detector 3.2.5 / zxing-wasm), damit das Scannen auch auf dem iPhone funktioniert; klarere Fehlermeldungen, Vibration bei Treffer
+- Infofenster mit drei Reitern: Überblick, Nährwerte, Herkunft
+- Klare Empfehlung oben: Empfohlen / In Maßen / Nur selten / Lieber weglassen (wenn ein Produkt keine nennenswerten Vorteile bringt)
+- Vorschlag für eine bessere Alternative
+- Neuer Reiter „Herkunft“: Herkunft der Zutaten, Herstellungsort, Hersteller, Märkte, Allergene, Zutaten
+- Startseite aufgeräumt: „Zuletzt angesehen“, Kategorie-Auswahl entfernt
+
 ## v0.2.0 – 2026-12-10
 
 Kompakte Handy-Oberfläche mit einer einzigen Ansicht.

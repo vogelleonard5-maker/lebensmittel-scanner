@@ -145,14 +145,14 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:600}
 .msg{font-size:13px;color:var(--mute);min-height:1em;margin:0}
 /* Gentechnik, Fotos */
 .th svg.gen{width:100%;height:100%}
-.gmo{position:fixed;inset:0;z-index:50;background:rgba(120,0,0,.55);display:grid;place-items:center;padding:20px}
+.gmo{position:fixed;inset:0;z-index:50;background:rgba(70,4,2,.94);display:grid;place-items:center;padding:20px}
 .gmo[hidden]{display:none}
 .gbox{background:#b3140c;color:#fff;border-radius:22px;padding:22px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);border:4px solid #fff}
 .gbox svg{width:64px;height:64px}
 .gbox h2{font-size:26px;margin:8px 0 6px;color:#fff}
 .gbox p{margin:0 0 16px;font-size:16px;line-height:1.4}
 .gbox button{width:100%;min-height:52px;border:0;border-radius:14px;background:#fff;color:#b3140c;font:800 18px Archivo,sans-serif;cursor:pointer}
-.gban{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#b3140c;color:#fff;font-weight:700;font-size:15px;line-height:1.25}
+.gban{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#b3140c;color:#fff;font-weight:700;font-size:15px;line-height:1.25}
 .gban svg{width:30px;height:30px;flex:none}
 .gok{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-weight:700;font-size:12px;margin-top:6px}
 .gp{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#b3140c;color:#fff;font:700 11px/18px "Source Sans 3",sans-serif;font-style:normal;vertical-align:2px}
@@ -241,7 +241,7 @@ const ADD={E250:'Natriumnitrit (Pökelsalz): kann beim Erhitzen Nitrosamine bild
 const HARMLESS={E322:'Lecithine – gilt als unbedenklich.',E440:'Pektin – natürlicher Ballaststoff, unbedenklich.',E301:'Natriumascorbat (Vitamin C) – unbedenklich.',E160a:'Carotine – natürlicher Farbstoff, unbedenklich.',E300:'Ascorbinsäure (Vitamin C) – unbedenklich.'};
 const ADVICE={'Süßer Aufstrich':'Als Genussmittel sehen: gelegentlich und dünn aufgestrichen.','Süßgetränk':'Zuckerhaltige Getränke möglichst meiden. Bester Durstlöscher sind Wasser und ungesüßter Tee, etwa 1,5 Liter am Tag (DGE).','Getreide':'Vollkorn ist die beste Wahl: Getreideprodukte gehören täglich auf den Speiseplan (DGE).','Milchprodukte':'Etwa 2 Portionen Milch und Milchprodukte am Tag (DGE).','Käse':'Zählt zu den Milchprodukten (etwa 2 Portionen am Tag), wegen Salz und Fett in kleinen Mengen.','Obst & Gemüse':'„5 am Tag“: 3 Portionen Gemüse und 2 Portionen Obst täglich (DGE).','Hülsenfrüchte':'Mindestens eine Portion (ca. 125 g gegart) Hülsenfrüchte pro Woche (DGE).','Fisch':'1–2 Mal pro Woche Fisch, davon einmal fettreicher Fisch (DGE).','Nüsse':'Etwa eine Handvoll (25 g) Nüsse am Tag (DGE).','Snacks':'Salzige Snacks nur gelegentlich und in kleinen Portionen.','Wurst':'Höchstens 300 g Fleisch und Wurst pro Woche (DGE). Verarbeitetes Fleisch stuft die WHO als krebserregend ein.','Wasser':'Bester Durstlöscher: rund 1,5 Liter Flüssigkeit am Tag (DGE).','Sonstiges':'Auf eine abwechslungsreiche, überwiegend pflanzliche Ernährung achten.'};
 const OFF='https://world.openfoodfacts.org';
-const FIELDS='code,product_name,product_name_de,brands,stores_tags,nutriments,nova_group,nutriscore_grade,ingredients_text_de,ingredients_text,additives_tags,allergens_tags,categories_tags,serving_quantity,origins,manufacturing_places,brand_owner,emb_codes,image_front_small_url,image_front_url,images,labels_tags';
+const FIELDS='code,product_name,product_name_de,brands,stores_tags,nutriments,nova_group,nutriscore_grade,ingredients_text_de,ingredients_text,ingredients_text_en,additives_tags,allergens_tags,categories_tags,serving_quantity,origins,manufacturing_places,brand_owner,emb_codes,image_front_small_url,image_front_url,images,labels_tags';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=1)=>v==null?'–':Number(v).toLocaleString('de-DE',{maximumFractionDigits:d});
@@ -297,7 +297,7 @@ function fromOFF(o){const t=o.nutriments||{},c=o.categories_tags||[],g=k=>t[k]==
  return {id:'off-'+o.code,ean:o.code,name:o.product_name_de||o.product_name||'Unbenanntes Produkt',brand:o.brands||'Unbekannte Marke',cat,
   mk:[...new Set((o.stores_tags||[]).map(s=>CHAINMAP[s]).filter(Boolean))],por:Number(o.serving_quantity)||100,liq:c.includes('en:beverages')?1:0,water:c.includes('en:waters')?1:0,fv:c.some(x=>/^en:(fresh-)?(fruits|vegetables)$/.test(x))?1:0,meat:c.includes('en:prepared-meats')?1:0,
   n:[g('energy-kcal_100g'),g('fat_100g'),g('saturated-fat_100g'),g('carbohydrates_100g'),g('sugars_100g'),g('fiber_100g'),g('proteins_100g'),g('salt_100g')],
-  ...offImg(o),labels:o.labels_tags||[],org:o.origins||'',made:o.manufacturing_places||'',owner:o.brand_owner||'',emb:o.emb_codes||'',
+  ...offImg(o),ingAll:[o.ingredients_text,o.ingredients_text_en].filter(x=>x&&x!==(o.ingredients_text_de||o.ingredients_text)).join(' , '),labels:o.labels_tags||[],org:o.origins||'',made:o.manufacturing_places||'',owner:o.brand_owner||'',emb:o.emb_codes||'',
   nova:o.nova_group,ns:['a','b','c','d','e'].includes(o.nutriscore_grade)?o.nutriscore_grade:null,ing:o.ingredients_text_de||o.ingredients_text||'',
   add:(o.additives_tags||[]).map(a=>a.replace(/^en:e/,'E').replace(/^E(\d+)(.*)$/,(x,d,r)=>'E'+d+r)),all:(o.allergens_tags||[]).map(a=>ALLG[a]||a.replace(/^\w+:/,'')),mi}}
 async function getJSON(url,ms=6000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -381,7 +381,7 @@ function srcs(p){const own=photos()[p.id];const l=(p.imgs&&p.imgs.length?p.imgs:
 function thumb(p,lg){const l=srcs(p);
  return `<span class="th${lg?' lg':''}">${gen(p)}${l.length?`<img src="${esc(l[0])}" data-alt="${esc(l.slice(1).join(' '))}" alt="" loading="lazy">`:''}</span>`}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.closest('.th'))return;const a=(t.dataset.alt||'').split(' ').filter(Boolean);if(a.length){t.dataset.alt=a.slice(1).join(' ');t.src=a[0]}else t.remove()},true);
-function gmoInfo(p){const t=p.ing||'',L=p.labels||[];
+function gmoInfo(p){const t=(p.ing||'')+(p.ingAll?' , '+p.ingAll:''),L=p.labels||[];
  const re=/gen(etisch|technisch)\s+ver(ä|ae)ndert\S*|genetically\s+modified|\bGVO\b|\bGMO\b/gi;let m,hit=null;
  while((m=re.exec(t))){const pre=t.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(!/(nicht|ohne|frei|kein)\W*$/.test(pre)&&!/-frei/i.test(t.slice(m.index,m.index+m[0].length+6))){hit=m;break}}
  if(hit||L.some(l=>/contains-gmo|genetically-modified/.test(l))){const a=hit?t.lastIndexOf(',',hit.index)+1:0,b=hit?t.indexOf(',',hit.index):-1;return {st:'gmo',what:hit?t.slice(a,b<0?undefined:b).trim().replace(/^[\s(]+/,''):'laut Kennzeichnung'}}
@@ -404,8 +404,9 @@ function renderProduct(p){
  const rows=NK.filter(k=>n[k]!=null).map(k=>{const pv=n[k]*por/100,e=k==='kcal'?'':' g',d=k==='kcal'?0:1;return `<tr><td><i class="${light(k,n[k],p)}"></i>${NL[k]}</td><td>${fmt(n[k],d)}${e}</td><td>${fmt(pv,d)}${e}</td><td>${RI[k]?fmt(pv/RI[k]*100,0)+' %':''}</td></tr>`}).join('');
  const bads=w.filter(x=>x[0]!=='g'),oks=w.filter(x=>x[0]==='g');
  $('#win').innerHTML=`<div class="top"><div class="grip"></div>
+${gm.st==='gmo'?`<div class="gban">${DNA}<span>MIT GENTECHNIK<br><small style="font-weight:600">${esc(gm.what)}</small></span></div>`:''}
+
  <div class="hd">${thumb(p,1)}<div><h2 id="pname">${esc(p.name)}</h2><small>${esc(p.brand)} · ${esc(p.cat)}${p.ns?` · Nutri-Score ${esc(String(p.ns).toUpperCase())}`:''}</small>${gm.st==='free'?`<span class="gok">Ohne Gentechnik</span>`:''}</div><button class="x" id="close" aria-label="Schließen">×</button></div>
- ${gm.st==='gmo'?`<div class="gban">${DNA}<span>MIT GENTECHNIK<br><small style="font-weight:600">${esc(gm.what)}</small></span></div>`:''}
  <div class="rec ${cl}">${ring(s,cl==='s-m')}<div><b>${lab}</b><p>${esc(why)}</p></div></div>
  ${alt?`<a class="alt" href="#p-${esc(alt[0].id)}"><span>Besser: <b>${esc(alt[0].name)}</b> (${score(alt[0])}) · ${esc(alt[1])}</span></a>`:''}
  <div class="tabs" role="tablist"><button role="tab" data-t="ov">Überblick</button><button role="tab" data-t="nv">Nährwerte</button><button role="tab" data-t="hk">Herkunft</button></div></div>
@@ -438,7 +439,7 @@ function renderProduct(p){
  $('#close').addEventListener('click',closeSheet);
  $('#ownbtn').addEventListener('click',()=>{ownFor=p;$('#ownphoto').click()});
  $('#owndel')?.addEventListener('click',()=>{const ph=photos();delete ph[p.id];store('photos',ph);renderProduct(p);setTab('hk');refresh()});
- if(gm.st==='gmo'){$('#gmod').textContent=`Dieses Produkt enthält gentechnisch veränderte Zutaten: ${gm.what}.`;$('#gmo').hidden=false;setTimeout(()=>$('#gmok').focus(),50)}
+
  $('#win .tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
  setTab('ov');
  const slim={...p};const r=(store('recentP')||[]).filter(x=>x.id!==p.id);r.unshift(slim);store('recentP',r.slice(0,12))}
@@ -448,7 +449,9 @@ function closeSheet(){if(location.hash.length>1)history.replaceState(null,'',loc
 document.querySelectorAll('.sheet').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)closeSheet()}));
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gmo').hidden)closeSheet()});
-$('#gmok').addEventListener('click',()=>{$('#gmo').hidden=true;$('#close')?.focus({preventScroll:true})});
+let gmoNext=null;
+function showGmo(p,next){$('#gmot').textContent='Achtung: Gentechnik';$('#gmod').innerHTML=`<b>${esc(p.name)}</b><br>enthält gentechnisch veränderte Zutaten:<br>${esc(gmoInfo(p).what)}`;gmoNext=next;$('#gmo').hidden=false;setTimeout(()=>$('#gmok').focus(),30)}
+$('#gmok').addEventListener('click',()=>{$('#gmo').hidden=true;const n=gmoNext;gmoNext=null;if(n)n()});
 let ownFor=null;
 $('#ownphoto').addEventListener('change',async e=>{const f=e.target.files[0],p=ownFor;e.target.value='';if(!f||!p)return;
  try{const bm=await createImageBitmap(f),k=Math.min(1,320/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
@@ -458,7 +461,7 @@ async function route(){const h=location.hash.slice(1);
  if(h==='profil'){stopCam();$('#sheet').classList.remove('on');await renderProfile();openSheet('psheet');return}
  if(!h.startsWith('p-')){document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('on'));document.body.style.overflow='';return}
  stopCam();$('#psheet').classList.remove('on');const id=h.slice(2);let p=cache.get(id);if(!p&&id.startsWith('off-'))p=await lookup(id.slice(4));
- if(p){renderProduct(p);openSheet()}else{closeSheet();fmsg('Produkt nicht gefunden.')}}
+ if(p){renderProduct(p);if(gmoInfo(p).st==='gmo')showGmo(p,()=>openSheet());else openSheet()}else{closeSheet();fmsg('Produkt nicht gefunden.')}}
 addEventListener('hashchange',route);
 
 // Liste: Zuletzt gescannt, Suche, Markt

@@ -1,5 +1,13 @@
 # Änderungen
 
+## v0.5.1 – 2026-12-10
+
+Gentechnik-Meldung kommt zuerst.
+
+- Bei gekennzeichneten Produkten erscheint die Gentechnik-Meldung sofort als erste Info, noch bevor das Infofenster aufgeht; erst nach „Verstanden“ öffnet sich das Produkt
+- Rotes Gentechnik-Banner steht ganz oben im Infofenster
+- Erkennung prüft zusätzlich die englische und allgemeine Zutatenliste von Open Food Facts
+
 ## v0.5.0 – 2026-12-10
 
 Aktuellere Produktfotos, erzeugte Bilder und Gentechnik-Warnung.

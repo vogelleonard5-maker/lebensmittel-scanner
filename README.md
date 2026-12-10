@@ -1,32 +1,49 @@
-# Lebensmittel-Scanner Berlin
+# Gentechnik-Check
 
-Mobile Website (HTML/CSS/JavaScript, ohne Build-Schritt), mit der man im Supermarkt den Barcode eines Lebensmittels scannt oder ein Produkt sucht und dann sieht:
+Mobile Website (HTML, CSS, JavaScript, ohne Build-Schritt) für den Einkauf: Barcode scannen oder Produkt suchen und sofort sehen, **ob ein Lebensmittel Gentechnik enthält**.
 
-- Nährwerte pro 100 g und pro Portion, mit Anteil am Tagesbedarf
-- eine Bewertung von 0 bis 100 (Gut / In Maßen / Selten)
-- „Gut für“: welche Organe und Körperfunktionen profitieren
-- „Darauf achten“: Zucker, Salz, gesättigte Fette, Zusatzstoffe, Allergene
-- „Wie viel ist sinnvoll?“ nach Empfehlungen von DGE und WHO
-- einen Katalog, filterbar nach Berliner Supermarktketten (Edeka, Rewe, Aldi, Lidl, Netto, Penny, Kaufland)
+Live: https://vogelleonard5-maker.github.io/lebensmittel-scanner/
 
-**Kein medizinischer Rat.** Die Angaben dienen der allgemeinen Information.
+**Kein medizinischer Rat.** Maßgeblich ist immer die Kennzeichnung auf der Packung.
 
-## Profil und Login
+## Was die App zeigt
 
-Produkte lassen sich nach dem Scannen mit „Zum Profil hinzufügen“ ins Profil übernehmen (oder eben nicht). Das Profil zeigt den Tagesdurchschnitt von Energie, Zucker, gesättigten Fetten, Salz, Ballaststoffen und Eiweiß für heute, 7 oder 30 Tage, eine Ø-Bewertung und Tipps.
+- **Gentechnik-Status als Prüfstempel:** Mit Gentechnik, Ohne Gentechnik (Siegel „Ohne GenTechnik“ oder Bio), Nicht deklariert, Unklar (tierische Zutaten ohne Siegel) oder Keine Daten.
+- **Meldung zum Wegtippen:** Bei Produkten mit Gentechnik erscheint zuerst eine rote Vollbild-Meldung. Erst nach „Verstanden“ öffnet sich das Produkt.
+- **Prüfprotokoll:** fünf Punkte (Zutatenliste, Kennzeichnung, Siegel, tierische Zutaten, Risiko-Pflanzen wie Soja, Mais, Raps, Zuckerrübe) und die Zutatenliste mit farbigen Markierungen.
+- **Alternative** ohne Gentechnik aus derselben Kategorie.
+- **Ernährung:** Bewertung 0 bis 100, „Lieber weglassen“, wenn ein Produkt keinen nennenswerten Nutzen hat, Nährwerte, „Gut für“, Mengenempfehlung nach DGE und WHO.
+- **Herkunft:** Herkunftsland, Hersteller, Produktfoto (das neueste von Open Food Facts, sonst ein gezeichnetes Bild; eigenes Foto möglich).
+- **Profil:** Gentechnik-Bilanz, Tage ohne Gentechnik in Folge, Kalender der letzten 14 Tage, Ernährungs-Durchschnitt, Tipps, Liste der gegessenen Produkte mit Rückgängig.
+- **Beispieldaten:** Beim ersten Besuch füllt die App das Profil mit 14 Beispieltagen, damit man sieht, wie ein gefülltes Profil aussieht. Ein Tipp auf „Entfernen“ im Profil löscht sie wieder.
 
-Ohne Einrichtung speichert die Seite das Profil nur lokal im Browser. Für Login und Speicherung auf allen Geräten:
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Seitengerüst |
+| `css/app.css` | Gestaltung (hell und dunkel) |
+| `js/data.js` | Beispielprodukte, Nährstoff-Tabellen, Empfehlungen, Herkunft |
+| `js/app.js` | App-Logik: Scanner, Gentechnik-Prüfung, Produktfenster, Profil, Login |
+| `config.js` | Zugangsdaten für den Login-Server (Supabase) |
+| `supabase/schema.sql` | Datenbank-Tabelle für das Profil |
+
+## Login einrichten
+
+Ohne Einrichtung speichert die App das Profil auf dem jeweiligen Gerät. Für Login und Speicherung auf allen Geräten:
 
 1. Kostenloses Projekt auf [supabase.com](https://supabase.com) anlegen (Region z. B. Frankfurt).
 2. Im **SQL Editor** den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) ausführen.
-3. Unter **Authentication → URL Configuration** die Site URL `https://vogelleonard5-maker.github.io/lebensmittel-scanner/` eintragen.
+3. Unter **Authentication → URL Configuration** die Site URL `https://vogelleonard5-maker.github.io/lebensmittel-scanner/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (nötig für Bestätigungs-Mail, Login-Link und „Passwort vergessen“).
 4. Unter **Project Settings → API** die Project URL und den `anon public` Key in [`config.js`](config.js) eintragen.
 
-Der anon-Key darf öffentlich im Code stehen; die Daten schützt Row Level Security (jede Person sieht nur ihre eigenen Einträge). Lokal gespeicherte Einträge werden beim ersten Login ins Konto übernommen.
+Der anon-Key darf öffentlich im Code stehen; die Daten schützt Row Level Security (jede Person sieht nur ihre eigenen Einträge). Einträge, die vor dem ersten Login auf dem Gerät gesammelt wurden, werden beim Anmelden ins Konto übernommen. Beispieldaten bleiben nur auf dem Gerät.
+
+Der Login bietet Anmelden mit Passwort, Registrieren, Login-Link per E-Mail und „Passwort vergessen“.
 
 ## Datenquelle
 
-[Open Food Facts](https://world.openfoodfacts.org) (Daten: ODbL, Produktbilder: CC BY-SA). Ohne Internetzugriff (z. B. in der Claude-Vorschau) zeigt die Seite 18 Beispielprodukte mit gerundeten Durchschnittswerten.
+[Open Food Facts](https://world.openfoodfacts.org) (Daten: ODbL, Produktbilder: CC BY-SA). Ohne Internetzugriff (z. B. in der Claude-Vorschau) zeigt die Seite 22 Beispielprodukte mit gerundeten Durchschnittswerten; zwei davon sind ausgedachte Importprodukte mit Gentechnik zum Ausprobieren.
 
 ## Lokal starten
 

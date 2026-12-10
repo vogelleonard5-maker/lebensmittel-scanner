@@ -1,5 +1,26 @@
 # Änderungen
 
+## v0.7.0 – 2026-12-10
+
+Neues Layout, Login fürs Handy und Beispielprofil. Alles einmal durchgeprüft.
+
+Commit: wird nachgetragen
+
+- Neues Design „Prüfbericht“: Scanner als runde Linse mit DNA-Ring, Ergebnis als großer Prüfstempel auf der Statusfarbe
+- Prüfprotokoll mit fünf Punkten und farbig markierter Zutatenliste (rot = gentechnisch verändert, gelb = Risiko-Pflanze, unterstrichen = tierisch)
+- Alternative ohne Gentechnik direkt im Gentechnik-Reiter
+- Kopf im Produktfenster schrumpft beim Scrollen, damit mehr Platz zum Lesen bleibt
+- Profil neu: Gentechnik-Bilanz als Ring, Tage ohne Gentechnik in Folge, Kalender der letzten 14 Tage, Ernährungs-Durchschnitt, Tipps, Tagesliste mit kcal und Rückgängig beim Löschen
+- Beispieldaten: 14 Beispieltage im Profil, im Profil mit einem Tipp wieder entfernbar
+- Login fürs Handy: Vollbild, große Felder, passende Handy-Tastatur, Passwort anzeigen, Anmelden, Registrieren, Login-Link per E-Mail, Passwort vergessen, „Ohne Konto weiter“
+- Gezeichnete Produktbilder je Kategorie (Riegel, Chipstüte, Käse, Brot, Becher, Flasche …), wenn kein Foto gefunden wird
+- Neue Beispielprodukte: Eier mit Siegel, Bio-Sojadrink, Erdnuss-Riegel mit Gentechnik (Import)
+- Prüfung verbessert: erkennt Verneinungen wie „ohne Einsatz gentechnisch veränderter …“ und „GVO-frei“, keine Fehlalarme mehr bei Kakaobutter, Kokosmilch oder Milchsäure
+- Suche schont Open Food Facts: Zwischenspeicher, höchstens 8 Suchen pro Minute, Suche erst ab 3 Zeichen
+- Beim Scannen werden Live-Daten bevorzugt, Beispieldaten nur noch als Ersatz
+- Code aufgeteilt in `index.html`, `css/app.css`, `js/data.js` und `js/app.js`
+- Dunkelmodus und ältere iPhones (ohne `light-dark()`) unterstützt
+
 ## v0.6.0 – 2026-12-10
 
 Gentechnik als Hauptfokus („Gentechnik-Check“).

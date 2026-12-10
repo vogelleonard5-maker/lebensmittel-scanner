@@ -4,6 +4,8 @@
 
 Produktbilder, Ernährungsprofil und Login.
 
+Commit: [79b3090](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/79b30906e6b269c2b12c7e088eb6eb6111203e52)
+
 - Produktbilder aus Open Food Facts in Liste und Infofenster (sonst ein Kategorie-Symbol)
 - „Zum Profil hinzufügen“ mit Portionswahl im Infofenster
 - Profil: Ø-Bewertung, Tagesdurchschnitt von Energie, Zucker, ges. Fett, Salz, Ballaststoffen, Eiweiß (heute / 7 / 30 Tage), Tipps, Liste „Gegessen“ mit Löschen

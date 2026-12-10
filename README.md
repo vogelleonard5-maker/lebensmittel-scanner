@@ -11,9 +11,22 @@ Mobile Website (HTML/CSS/JavaScript, ohne Build-Schritt), mit der man im Superma
 
 **Kein medizinischer Rat.** Die Angaben dienen der allgemeinen Information.
 
+## Profil und Login
+
+Produkte lassen sich nach dem Scannen mit „Zum Profil hinzufügen“ ins Profil übernehmen (oder eben nicht). Das Profil zeigt den Tagesdurchschnitt von Energie, Zucker, gesättigten Fetten, Salz, Ballaststoffen und Eiweiß für heute, 7 oder 30 Tage, eine Ø-Bewertung und Tipps.
+
+Ohne Einrichtung speichert die Seite das Profil nur lokal im Browser. Für Login und Speicherung auf allen Geräten:
+
+1. Kostenloses Projekt auf [supabase.com](https://supabase.com) anlegen (Region z. B. Frankfurt).
+2. Im **SQL Editor** den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) ausführen.
+3. Unter **Authentication → URL Configuration** die Site URL `https://vogelleonard5-maker.github.io/lebensmittel-scanner/` eintragen.
+4. Unter **Project Settings → API** die Project URL und den `anon public` Key in [`config.js`](config.js) eintragen.
+
+Der anon-Key darf öffentlich im Code stehen; die Daten schützt Row Level Security (jede Person sieht nur ihre eigenen Einträge). Lokal gespeicherte Einträge werden beim ersten Login ins Konto übernommen.
+
 ## Datenquelle
 
-[Open Food Facts](https://world.openfoodfacts.org) (Lizenz ODbL). Ohne Internetzugriff (z. B. in der Claude-Vorschau) zeigt die Seite 18 Beispielprodukte mit gerundeten Durchschnittswerten.
+[Open Food Facts](https://world.openfoodfacts.org) (Daten: ODbL, Produktbilder: CC BY-SA). Ohne Internetzugriff (z. B. in der Claude-Vorschau) zeigt die Seite 18 Beispielprodukte mit gerundeten Durchschnittswerten.
 
 ## Lokal starten
 

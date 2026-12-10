@@ -1,5 +1,15 @@
 # Änderungen
 
+## v0.4.0 – 2026-12-10
+
+Produktbilder, Ernährungsprofil und Login.
+
+- Produktbilder aus Open Food Facts in Liste und Infofenster (sonst ein Kategorie-Symbol)
+- „Zum Profil hinzufügen“ mit Portionswahl im Infofenster
+- Profil: Ø-Bewertung, Tagesdurchschnitt von Energie, Zucker, ges. Fett, Salz, Ballaststoffen, Eiweiß (heute / 7 / 30 Tage), Tipps, Liste „Gegessen“ mit Löschen
+- „Gescannt, noch nicht hinzugefügt“ mit Plus-Knopf
+- Login per E-Mail und Passwort über Supabase (`config.js`, `supabase/schema.sql`); ohne Einrichtung lokale Speicherung
+
 ## v0.3.0 – 2026-12-10
 
 Scanner repariert, übersichtlicheres Infofenster, Herkunft und klare Empfehlung.

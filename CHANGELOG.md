@@ -4,6 +4,8 @@
 
 Aktuellere Produktfotos, erzeugte Bilder und Gentechnik-Warnung.
 
+Commit: [cf1df5e](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/cf1df5ec111800e9e9b24896c1181beb98f0a889)
+
 - Produktfoto: Unter allen Vorderseiten-Fotos bei Open Food Facts wird das zuletzt hochgeladene gewählt (statt des Standardfotos); Upload-Datum wird angezeigt, Fotos älter als 2 Jahre werden markiert
 - Eigenes Foto aufnehmen (wird auf dem Gerät gespeichert und hat Vorrang), Link zum Aktualisieren auf Open Food Facts
 - Produkte ohne Foto bekommen ein automatisch erzeugtes Bild (Flasche, Packung, Obst, Fisch in Markenfarbe mit Initialen)

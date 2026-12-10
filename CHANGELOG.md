@@ -4,6 +4,8 @@
 
 Kompakte Handy-Oberfläche mit einer einzigen Ansicht.
 
+Commit: [e27ecbb](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/e27ecbbd1c2039abe918619a2dd408a6528fe51c)
+
 - Alles auf einer Seite: Scanner oben, darunter Suche, Markt-Filter und Produktliste
 - Produktinfos öffnen sich als kompaktes Infofenster (von unten, am Desktop zentriert)
 - Nährwerte als Ampel-Kacheln (4 × 2), „Gut für“ als kleine Chips, Warnhinweise als Punktliste

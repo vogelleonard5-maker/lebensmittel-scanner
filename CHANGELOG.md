@@ -4,6 +4,8 @@
 
 Scanner repariert, übersichtlicheres Infofenster, Herkunft und klare Empfehlung.
 
+Commit: [9b89e1d](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/9b89e1d172cd5d0791617f411ecade4a95060faf)
+
 - Scanner: nutzt das eingebaute BarcodeDetector-API und lädt sonst einen Polyfill (barcode-detector 3.2.5 / zxing-wasm), damit das Scannen auch auf dem iPhone funktioniert; klarere Fehlermeldungen, Vibration bei Treffer
 - Infofenster mit drei Reitern: Überblick, Nährwerte, Herkunft
 - Klare Empfehlung oben: Empfohlen / In Maßen / Nur selten / Lieber weglassen (wenn ein Produkt keine nennenswerten Vorteile bringt)

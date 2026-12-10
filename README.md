@@ -26,13 +26,15 @@ python3 -m http.server 8000
 
 ## Versionen
 
-Jede Version ist ein Git-Tag (`v0.1.0`, `v0.2.0`, …) mit einem GitHub-Release. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
+Jede Version ist ein eigener Commit, dessen Titel mit der Versionsnummer beginnt (`v0.1.0: …`, `v0.2.0: …`). Die Liste aller Versionen mit Commit-Links steht in [CHANGELOG.md](CHANGELOG.md).
 
 Zu einer älteren Version springen:
 
-```bash
-git checkout v0.1.0      # alte Version ansehen
-git checkout main        # zurück zur neuesten Version
-```
+- **Auf GitHub:** im CHANGELOG auf den Commit der Version klicken, dann „Browse files“. Dort lässt sich der Stand auch als ZIP herunterladen.
+- **Mit Git:**
 
-Auf GitHub: unter **Releases** oder **Tags** die gewünschte Version auswählen und „Source code (zip)“ herunterladen.
+```bash
+git log --oneline          # alle Versionen anzeigen
+git checkout <commit>      # alte Version ansehen
+git checkout main          # zurück zur neuesten Version
+```

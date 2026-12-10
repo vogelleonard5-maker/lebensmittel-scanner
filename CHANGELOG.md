@@ -2,6 +2,8 @@
 
 ## v0.1.0 – 2026-12-10
 
+Commit: [33e9e05](https://github.com/vogelleonard5-maker/lebensmittel-scanner/commit/33e9e05ae864034f24df955a7e17b9904218bdd3)
+
 Erste Grundstruktur.
 
 - Scanner: Barcode per Kamera (BarcodeDetector, sonst ZXing), per Foto oder per eingetippter Nummer
